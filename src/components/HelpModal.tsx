@@ -6,7 +6,7 @@ import { BRAND } from '../brand';
 export const HELP_SEEN_KEY = 'fb3_help_seen_v1';
 
 const STEPS_ADMIN = [
-  { title: 'Crie a pelada', text: 'Toque no botão verde + (no meio da barra de baixo). A data já vem na próxima quarta, 20h.' },
+  { title: 'Crie a pelada', text: `Toque no botão verde + (no meio da barra de baixo). A data já vem no próximo dia de baba (${BRAND.schedule.weekdayLabel.toLowerCase()}, ${BRAND.schedule.time.replace(':00', 'h')}).` },
   { title: 'Marque a presença', text: 'Na aba Presença, cole a lista do WhatsApp em "Importar lista" ou confirme cada jogador.' },
   { title: 'Sorteie os times', text: 'Na aba Times, confira o nível de cada um (1 = melhor, 6 = mais fraco), toque em Sortear e depois em Confirmar.' },
   { title: 'Registre os jogos', text: 'Na aba Jogos, a cada partida coloque o placar e quem fez gol e assistência.' },

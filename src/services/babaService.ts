@@ -28,12 +28,12 @@ import {
   writeBatch,
   type DocumentReference,
 } from 'firebase/firestore';
+import { BRAND } from '../brand';
 import { getDownloadURL, ref, uploadString } from 'firebase/storage';
 import {
   DEFAULT_SKILL,
   MAX_LINES,
   MIN_LINES,
-  PELADA_DEFAULT_TIME,
   type AppNotification,
   type DominantFoot,
   type LineTeam,
@@ -891,7 +891,7 @@ export const babaService = {
   }): Promise<string> {
     requireAdmin();
     return guard(async () => {
-      const title = input.title.trim() || 'Pelada de Quarta';
+      const title = input.title.trim() || `Pelada de ${BRAND.schedule.weekdayLabel}`;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) fail('Data inválida.');
       if (input.participatingLineIds.length < MIN_LINES) fail(`Escolha pelo menos ${MIN_LINES} linhas.`);
       if (input.participatingLineIds.length > MAX_LINES) fail(`O máximo é de ${MAX_LINES} linhas por pelada.`);
@@ -907,7 +907,7 @@ export const babaService = {
         id,
         title,
         date: input.date,
-        time: input.time || PELADA_DEFAULT_TIME,
+        time: input.time || BRAND.schedule.time,
         location: input.location.trim() || 'A definir',
         status: 'open',
         expectedPlayers: input.confirmedPlayerIds.length,

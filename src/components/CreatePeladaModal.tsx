@@ -4,7 +4,8 @@ import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
 import { resolveRoster, type RosterChoices } from '../utils/rosterParser';
 import { RosterLinesEditor } from './RosterLinesEditor';
-import { MAX_LINES, MIN_LINES, PELADA_DEFAULT_TIME, PELADA_WEEKDAY, pickLineIds, suggestTeamCount, teamSplitLabel } from '../types/domain';
+import { BRAND } from '../brand';
+import { MAX_LINES, MIN_LINES, pickLineIds, suggestTeamCount, teamSplitLabel } from '../types/domain';
 import { getNextWeekdayISO } from '../utils/statsEngine';
 import { LineBadge } from './LineBadge';
 import { Modal, inputClass, primaryBtn } from './ui';
@@ -27,8 +28,8 @@ export const CreatePeladaModal: React.FC = () => {
   } = useBaba();
 
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(getNextWeekdayISO(PELADA_WEEKDAY));
-  const [time, setTime] = useState(PELADA_DEFAULT_TIME);
+  const [date, setDate] = useState(getNextWeekdayISO(BRAND.schedule.weekday));
+  const [time, setTime] = useState(BRAND.schedule.time);
   const [location, setLocation] = useState('');
   const [selectedLineIds, setSelectedLineIds] = useState<string[]>([]);
   const [rosterText, setRosterText] = useState('');
@@ -41,8 +42,8 @@ export const CreatePeladaModal: React.FC = () => {
     if (!openCreatePeladaModal || !snapshot) return;
     const last = snapshot.peladas[0];
     setTitle(`Pelada #${String(snapshot.peladas.length + 1).padStart(2, '0')}`);
-    setDate(getNextWeekdayISO(PELADA_WEEKDAY));
-    setTime(PELADA_DEFAULT_TIME);
+    setDate(getNextWeekdayISO(BRAND.schedule.weekday));
+    setTime(BRAND.schedule.time);
     setLocation(last?.location || '');
     setSelectedLineIds(
       last?.participatingLineIds.length

@@ -34,6 +34,8 @@ export interface BrandConfig {
   wordmark: [string, string];
   /** Frase da tela de login. */
   tagline: string;
+  /** Dia e horário padrão (sugeridos ao criar a pelada). weekday: 0 = domingo ... 6 = sábado. */
+  schedule: { weekday: number; weekdayLabel: string; time: string };
   /**
    * Configuração pública do Firebase desta pelada (a chave web não é segredo; a
    * proteção dos dados está em firestore.rules). `null` = ainda não criado.
@@ -48,6 +50,7 @@ export const BRANDS: Record<string, BrandConfig> = {
     shortName: 'FutebolB3',
     wordmark: ['Futebol', 'B3'],
     tagline: 'Gestão do baba: presença, times, jogos e rankings',
+    schedule: { weekday: 3, weekdayLabel: 'Quarta', time: '20:00' },
     // Projeto criado antes da separação: o id "liga-das-estrelas" é só o nome
     // técnico (não dá pra renomear no Firebase), mas este banco é do Baba B3.
     firebase: {
@@ -65,6 +68,7 @@ export const BRANDS: Record<string, BrandConfig> = {
     shortName: 'Liga Estrelas',
     wordmark: ['Liga das ', 'Estrelas'],
     tagline: 'Gestão da pelada: presença, times, jogos e rankings',
+    schedule: { weekday: 6, weekdayLabel: 'Sábado', time: '16:00' },
     firebase: {
       apiKey: 'AIzaSyCZ6b23t-wNfgdg4UFdbUGXbPsIwPi5ZLk',
       authDomain: 'liga-das-estrelas-a0562.firebaseapp.com',
