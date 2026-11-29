@@ -3,6 +3,7 @@
  */
 import React from 'react';
 import { ChevronRight, X } from 'lucide-react';
+import { BRAND, brandAsset } from '../brand';
 import { SKILL_MAX, type Player, type Season } from '../types/domain';
 import { formatMonthKey, type PeriodFilter } from '../utils/statsEngine';
 
@@ -504,14 +505,14 @@ export function dayPeriod(time?: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Marca FutebolB3
+// Marca da pelada (definida em src/brand/brands.ts)
 // ---------------------------------------------------------------------------
 
-/** Escudo oficial do baba. */
+/** Escudo oficial da pelada. */
 export const BrandLogo: React.FC<{ size?: number; className?: string }> = ({ size = 40, className = '' }) => (
   <img
-    src={size > 128 ? '/brand/icon-512.png' : '/brand/logo-256.png'}
-    alt="FutebolB3"
+    src={brandAsset(size > 128 ? 'icon-512.png' : 'logo-256.png')}
+    alt={BRAND.name}
     width={size}
     height={size}
     className={`shrink-0 object-contain mix-blend-screen ${className}`}
@@ -519,10 +520,10 @@ export const BrandLogo: React.FC<{ size?: number; className?: string }> = ({ siz
   />
 );
 
-/** Nome no estilo do logo: "Futebol" prateado + "B3" verde-neon, itálico e pesado. */
+/** Nome no estilo do logo: 1ª parte prateada + 2ª parte verde-neon, itálico e pesado. */
 export const BrandWordmark: React.FC<{ className?: string }> = ({ className = 'text-base' }) => (
   <span className={`font-display font-bold uppercase tracking-wide leading-none ${className}`}>
-    <span className="text-chrome">Futebol</span>
-    <span className="text-neon">B3</span>
+    <span className="text-chrome whitespace-pre">{BRAND.wordmark[0]}</span>
+    <span className="text-neon">{BRAND.wordmark[1]}</span>
   </span>
 );

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, Camera, Copy, Flame, Medal, Shield, Sparkles, Trophy, X } from 'lucide-react';
 import { useBaba } from '../context/BabaContext';
+import { BRAND } from '../brand';
 import { computePeladaStandings, computeRoundTopScorers, formatDateBR } from '../utils/statsEngine';
 import { LineBadge } from './LineBadge';
 
@@ -64,7 +65,7 @@ export const PeladaCeremonyModal: React.FC = () => {
       .join('\n');
 
     const summaryText = [
-      `⚽ *FUTEBOLB3 — RESUMO OFICIAL* ⚽`,
+      `⚽ *${BRAND.name.toUpperCase()} — RESUMO OFICIAL* ⚽`,
       `📅 *${pelada.title}* (${formatDateBR(pelada.date)})`,
       ``,
       `🥇 *LINHA CAMPEÃ:* ${championLine?.name || 'A definir'}`,

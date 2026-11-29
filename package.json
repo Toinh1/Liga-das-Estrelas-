@@ -2,12 +2,18 @@
   "name": "futebolb3",
   "private": true,
   "version": "1.0.0",
-  "description": "FutebolB3 — plataforma de gerenciamento de baba e ligas de futebol amador",
+  "description": "Gestão de pelada (presença, times, jogos e rankings) — um código, várias peladas",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "tsc -b && vite build",
+    "dev:b3": "vite --host --mode b3",
+    "dev:estrelas": "vite --host --mode estrelas",
+    "build": "npm run build:b3",
+    "build:b3": "tsc -b && vite build --mode b3",
+    "build:estrelas": "tsc -b && vite build --mode estrelas",
     "preview": "vite preview --host",
+    "deploy:b3": "npm run build:b3 && npx firebase-tools deploy -P b3",
+    "deploy:estrelas": "npm run build:estrelas && npx firebase-tools deploy -P estrelas",
+    "copiar:b3-para-liga": "node scripts/copiar-b3-para-liga.mjs",
     "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {

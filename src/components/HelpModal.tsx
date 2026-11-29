@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, Camera, LayoutDashboard, Swords, Trophy, User, Users, Vote } from 'lucide-react';
 import { Modal, primaryBtn } from './ui';
+import { BRAND } from '../brand';
 
 export const HELP_SEEN_KEY = 'fb3_help_seen_v1';
 
@@ -33,7 +34,7 @@ const SECTIONS = [
 export const HelpModal: React.FC<{ isAdmin: boolean; onClose: () => void }> = ({ isAdmin, onClose }) => {
   const steps = isAdmin ? STEPS_ADMIN : STEPS_PLAYER;
   return (
-    <Modal title="Como funciona o FutebolB3" onClose={onClose}>
+    <Modal title={`Como funciona o ${BRAND.name}`} onClose={onClose}>
       <div className="p-4 sm:p-5 space-y-5">
         <section className="space-y-2.5">
           <h3 className="text-base font-bold uppercase text-white">

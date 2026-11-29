@@ -2,46 +2,24 @@ import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
+import { BRAND } from '../brand';
+import type { FirebaseConfigInput } from '../brand/brands';
 
-export interface FirebaseConfigInput {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId?: string;
-  appId: string;
-}
+export type { FirebaseConfigInput } from '../brand/brands';
 
 /**
- * Configuração pública do projeto Firebase (a chave web do Firebase não é segredo;
- * a proteção real dos dados está em firestore.rules e storage.rules).
- * Pode ser sobrescrita pelas variáveis VITE_FIREBASE_* no arquivo .env.
+ * Configuração do Firebase da pelada deste build (src/brand/brands.ts).
+ * Não há configuração "padrão" de propósito: cada pelada usa SÓ o próprio
+ * projeto, para que os dados de uma nunca caiam no banco da outra.
  */
-const DEFAULT_FIREBASE_CONFIG: FirebaseConfigInput = {
-  apiKey: 'AIzaSyBEZ2oEsz4xNje7nrNap9S6UKwPpX21aKU',
-  authDomain: 'liga-das-estrelas.firebaseapp.com',
-  projectId: 'liga-das-estrelas',
-  storageBucket: 'liga-das-estrelas.firebasestorage.app',
-  messagingSenderId: '588239521137',
-  appId: '1:588239521137:web:924a5cff8d73bfa15ae2d0',
-};
-
 export function getResolvedFirebaseConfig(): FirebaseConfigInput {
-  const envApiKey = import.meta.env.VITE_FIREBASE_API_KEY;
-  const envProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
-
-  if (envApiKey && envProjectId) {
-    return {
-      apiKey: envApiKey,
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || `${envProjectId}.firebaseapp.com`,
-      projectId: envProjectId,
-      storageBucket:
-        import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || `${envProjectId}.appspot.com`,
-      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-      appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
-    };
+  if (!BRAND.firebase) {
+    throw new Error(
+      `O Firebase da pelada "${BRAND.name}" ainda não foi configurado. ` +
+        `Preencha o campo "firebase" de "${BRAND.id}" em src/brand/brands.ts.`
+    );
   }
-  return DEFAULT_FIREBASE_CONFIG;
+  return BRAND.firebase;
 }
 
 export interface FirebaseServices {

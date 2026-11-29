@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "liga-das-estrelas"
+    "b3": "liga-das-estrelas",
+    "estrelas": "liga-das-estrelas-a0562"
   }
 }

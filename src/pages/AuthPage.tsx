@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
 import { BrandLogo } from '../components/ui';
+import { BRAND } from '../brand';
 import type { PlayerPosition } from '../types/domain';
 
 export const AuthPage: React.FC = () => {
@@ -52,8 +53,8 @@ export const AuthPage: React.FC = () => {
         {/* Logo */}
         <div className="text-center space-y-2">
           <BrandLogo size={168} className="mx-auto" />
-          <h1 className="sr-only">FutebolB3</h1>
-          <p className="text-xs text-slate-400">Gestão do baba: presença, times, jogos e rankings</p>
+          <h1 className="sr-only">{BRAND.name}</h1>
+          <p className="text-xs text-slate-400">{BRAND.tagline}</p>
         </div>
 
         {/* Alternador Entrar / Criar Conta */}
