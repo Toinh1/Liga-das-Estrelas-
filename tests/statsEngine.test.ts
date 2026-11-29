@@ -323,3 +323,16 @@ test('lista com "Suplentes:" separa a suplência (numeração recomeça)', async
   assert.deepEqual(dash.map((i) => [i.name, Boolean(i.reserve)]), [['Ana', false], ['Bia', false], ['Caio', true]]);
 });
 
+
+test('defesas do goleiro somam no perfil, jogo a jogo', () => {
+  const ms = [
+    match('s1', 1, 0, { homeSaves: [{ playerId: 'a1', count: 3 }], awaySaves: [{ playerId: 'b1', count: 2 }] }),
+    match('s2', 0, 0, { homeSaves: [{ playerId: 'a1', count: 1 }] }),
+    match('s3', 2, 1),
+  ];
+  const stats = computeAllPlayersStats(players, [pelada], lines, ms, [], []);
+  assert.equal(stats.a1.saves, 4);
+  assert.equal(stats.b1.saves, 2);
+  assert.equal(stats.a2.saves, 0);
+  assert.equal(stats.a1.history[0].saves, 4);
+});

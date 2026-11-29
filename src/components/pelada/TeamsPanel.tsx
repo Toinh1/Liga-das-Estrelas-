@@ -12,6 +12,7 @@ import {
   type TeamSummary,
 } from '../../utils/teamBalancer';
 import { LineBadge } from '../LineBadge';
+import { lineKeeperId } from '../../utils/keepers';
 import { SwapPlayerModal } from './SwapPlayerModal';
 import { EmptyState, GkTag, LevelBadge, PlayerAvatar, SkillMeter, ghostBtn, inputClass, playerLabel } from '../ui';
 
@@ -61,6 +62,8 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
   const { snapshot, isAdmin, runAction, busyAction, pushToast } = useBaba();
   /** Prévia do sorteio (ainda não gravada): lineId -> playerIds */
   const [draft, setDraft] = useState<Record<string, string[]> | null>(null);
+  /** Ordem sorteada das linhas na prévia (1ª, 2ª, ...) */
+  const [draftOrder, setDraftOrder] = useState<string[] | null>(null);
   const [colorsOpen, setColorsOpen] = useState(false);
   const [levelsOpen, setLevelsOpen] = useState<boolean | null>(null);
   const [newLineName, setNewLineName] = useState('');
@@ -71,8 +74,13 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
   const lines = useMemo(() => {
     if (!snapshot) return [] as LineTeam[];
     const byId = new Map(snapshot.lines.map((l) => [l.id, l]));
-    return pelada.participatingLineIds.map((id) => byId.get(id)).filter((l): l is LineTeam => Boolean(l));
-  }, [snapshot, pelada.participatingLineIds]);
+    const ids =
+      draft && draftOrder && draftOrder.length === pelada.participatingLineIds.length
+        ? draftOrder
+        : pelada.participatingLineIds;
+    return ids.map((id) => byId.get(id)).filter((l): l is LineTeam => Boolean(l));
+  }, [snapshot, pelada.participatingLineIds, draft, draftOrder]);
+  const draftOrderArg = () => (draft ? lines.map((l) => l.id) : undefined);
 
   const playerById = useMemo(
     () => new Map((snapshot?.players ?? []).map((p) => [p.id, p])),
@@ -123,7 +131,8 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
     if (!teamsReady) return;
     if (draft) {
       if (hasMatches && !window.confirm('Já existem jogos registrados. Alterar as linhas agora muda a escalação dos próximos jogos. Continuar?')) return;
-      const res = await runAction(() => babaService.saveLineRosters(pelada.id, draft), 'Times confirmados! Bora jogar');
+      const order = draftOrderArg();
+      const res = await runAction(() => babaService.saveLineRosters(pelada.id, draft, order), 'Times confirmados! Bora jogar');
       if (!res) return;
       setDraft(null);
     }
@@ -140,15 +149,22 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
       confirmed.map((p) => ({ id: p.id, level: p.skillLevel, position: p.position })),
       lines.length
     );
+    const order = pelada.participatingLineIds.filter((id) => lines.some((l) => l.id === id));
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
     const next: Record<string, string[]> = {};
-    lines.forEach((l, i) => (next[l.id] = res.teams[i].playerIds));
+    order.forEach((id, i) => (next[id] = res.teams[i].playerIds));
+    setDraftOrder(order);
     setDraft(next);
   };
 
   const confirmDraft = async () => {
     if (!draft) return;
     if (hasMatches && !window.confirm('Já existem jogos registrados. Alterar as linhas agora muda a escalação dos próximos jogos. Continuar?')) return;
-    const res = await runAction(() => babaService.saveLineRosters(pelada.id, draft), 'Times confirmados!');
+    const order = draftOrderArg();
+    const res = await runAction(() => babaService.saveLineRosters(pelada.id, draft, order), 'Times confirmados!');
     if (res) setDraft(null);
   };
 
@@ -202,10 +218,14 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
         })
         .filter(Boolean)
         .join('\n');
-      return `*${line.name.toUpperCase()}* (${summaries[i]?.playerIds.length ?? 0})\n${names || '(vazio)'}`;
+      return `*${i + 1}ª — ${line.name.toUpperCase()}* (${summaries[i]?.playerIds.length ?? 0})\n${names || '(vazio)'}`;
     });
     navigator.clipboard
-      .writeText(`⚽ *${pelada.title} — ${formatShortDateBR(pelada.date)}*\n\n${blocks.join('\n\n')}`)
+      .writeText(
+        `⚽ *${pelada.title} — ${formatShortDateBR(pelada.date)}*\n` +
+          (lines.length >= 2 ? `Começam: *${lines[0].name}* × *${lines[1].name}*\n` : '') +
+          `\n${blocks.join('\n\n')}`
+      )
       .then(() => pushToast('Times copiados para o WhatsApp!'))
       .catch(() => pushToast('Não foi possível copiar', undefined, 'error'));
   };
@@ -438,6 +458,15 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
               >
                 <header className="px-4 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`shrink-0 inline-flex flex-col items-center justify-center w-11 h-11 rounded-lg border ${
+                        i < 2 ? 'bg-lime-400 border-lime-300 text-slate-950' : 'bg-white/[0.04] border-white/15 text-white'
+                      }`}
+                      title={i < 2 ? 'Começa jogando' : 'Espera o primeiro jogo'}
+                    >
+                      <span className="font-display font-bold text-xl leading-none">{i + 1}ª</span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider leading-none mt-0.5 opacity-80">linha</span>
+                    </span>
                     <span className="w-5 h-5 rounded-md border border-white/25 shrink-0" style={{ backgroundColor: line.colorHex }} />
                     <h3 className="font-display font-bold uppercase text-xl text-white truncate">{line.name}</h3>
                     <span className="text-sm text-slate-500 shrink-0">{teamPlayers.length}</span>
@@ -448,6 +477,43 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                     </span>
                   )}
                 </header>
+
+                {!draft && teamPlayers.length > 0 && (() => {
+                  const keeperId = lineKeeperId(pelada, line.id, teamPlayers);
+                  const keeper = teamPlayers.find((p) => p.id === keeperId);
+                  return (
+                    <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/[0.06] bg-yellow-400/[0.04]">
+                      <span className="text-base leading-none" aria-hidden>🧤</span>
+                      <span className="text-sm font-semibold text-yellow-200 shrink-0">No gol:</span>
+                      {canEdit ? (
+                        <select
+                          value={keeperId ?? ''}
+                          disabled={busyAction}
+                          onChange={(e) =>
+                            runAction(
+                              () => babaService.setLineKeeper(pelada.id, line.id, e.target.value || null),
+                              e.target.value ? 'Goleiro definido' : 'Goleiro removido'
+                            )
+                          }
+                          aria-label={`Goleiro da ${line.name}`}
+                          className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-white border border-white/10 rounded-lg px-2 py-1.5 cursor-pointer"
+                        >
+                          <option value="" className="bg-[#131613]">Ninguém definido (revezam)</option>
+                          {teamPlayers.map((p) => (
+                            <option key={p.id} value={p.id} className="bg-[#131613]">
+                              {playerLabel(p)}
+                              {p.position === 'Goleiro' ? ' (goleiro)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="text-sm font-semibold text-white truncate">
+                          {keeper ? playerLabel(keeper) : 'revezam entre eles'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {teamPlayers.length === 0 ? (
                   <div className="py-6 text-center text-sm text-slate-500">
@@ -467,7 +533,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                             <LevelBadge level={p.skillLevel} />
                             <PlayerAvatar player={p} size={30} />
                             <span className="text-base font-medium text-white truncate">{playerLabel(p)}</span>
-                            {p.position === 'Goleiro' && <GkTag />}
+                            {p.id === lineKeeperId(pelada, line.id, teamPlayers) && <GkTag />}
                             <ArrowLeftRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden />
                           </button>
                         ) : (
@@ -475,7 +541,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                             {isAdmin && <LevelBadge level={p.skillLevel} />}
                             <PlayerAvatar player={p} size={30} />
                             <span className="text-base font-medium text-white truncate">{playerLabel(p)}</span>
-                            {p.position === 'Goleiro' && <GkTag />}
+                            {p.id === lineKeeperId(pelada, line.id, teamPlayers) && <GkTag />}
                           </div>
                         )}
                         {canEdit && (

@@ -41,6 +41,7 @@ export function normalizePelada(raw: Raw): Pelada {
     ...(raw as Pelada),
     participatingLineIds: arr<string>(raw.participatingLineIds),
     lineRosters: raw.lineRosters && typeof raw.lineRosters === 'object' ? raw.lineRosters : {},
+    lineKeepers: raw.lineKeepers && typeof raw.lineKeepers === 'object' ? raw.lineKeepers : {},
     confirmedPlayerIds: arr<string>(raw.confirmedPlayerIds),
     declinedPlayerIds: arr<string>(raw.declinedPlayerIds),
     reservePlayerIds: arr<string>(raw.reservePlayerIds),
@@ -65,6 +66,8 @@ export function normalizeMatch(raw: Raw): MatchRecord {
     awayScorers: scorers(raw.awayScorers),
     homeAssists: scorers(raw.homeAssists),
     awayAssists: scorers(raw.awayAssists),
+    homeSaves: scorers(raw.homeSaves),
+    awaySaves: scorers(raw.awaySaves),
     homePlayerIds: arr<string>(raw.homePlayerIds),
     awayPlayerIds: arr<string>(raw.awayPlayerIds),
   };

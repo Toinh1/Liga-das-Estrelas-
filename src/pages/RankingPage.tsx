@@ -428,7 +428,7 @@ export const RankingPage: React.FC = () => {
                         </span>
                       )}
                       {winner && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400/10 text-emerald-300 font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lime-400/10 text-lime-300 font-semibold">
                           <Crown className="w-3.5 h-3.5" /> Mais vitórias: {playerLabel(playerMap.get(winner.playerId))} ({winner.matchWins})
                         </span>
                       )}

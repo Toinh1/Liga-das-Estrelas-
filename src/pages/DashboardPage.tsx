@@ -20,7 +20,7 @@ import {
 /** Status em linguagem simples, de acordo com a etapa da pelada. */
 function statusText(p: Pelada, progress: PeladaProgress): { text: string; cls: string } {
   if (p.status === 'finished') return { text: 'Encerrada', cls: 'text-slate-400' };
-  if (progress.matchesDone) return { text: 'Em jogo', cls: 'text-emerald-300' };
+  if (progress.matchesDone) return { text: 'Em jogo', cls: 'text-lime-300' };
   if (progress.teamsDone) return { text: 'Times prontos', cls: 'text-sky-300' };
   if (progress.presenceDone) return { text: 'Sorteando', cls: 'text-yellow-300' };
   return { text: 'Confirmando', cls: 'text-orange-300' };
@@ -148,7 +148,7 @@ export const DashboardPage: React.FC = () => {
     },
     {
       icon: Trophy,
-      iconCls: 'text-emerald-400',
+      iconCls: 'text-lime-400',
       title: 'Mais vitórias',
       ids: view.topWinners[0] ? view.topWinners.filter((s) => s.matchWins === view.topWinners[0].matchWins).map((s) => s.playerId) : [],
       value: `${view.topWinners[0]?.matchWins ?? 0}`,

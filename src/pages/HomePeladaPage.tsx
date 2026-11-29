@@ -139,9 +139,10 @@ export const HomePeladaPage: React.FC = () => {
               onClick={handleDelete}
               title="Excluir pelada"
               aria-label="Excluir pelada"
-              className="p-2.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-40"
+              className="group inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/[0.08] text-rose-300 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-rose-500/15 hover:border-rose-400/60 hover:text-rose-200 active:scale-95 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <Trash2 className="w-5 h-5" />
+              <Trash2 className="w-[18px] h-[18px] transition group-hover:-rotate-6" strokeWidth={2.25} />
+              <span className="hidden sm:inline">Excluir</span>
             </button>
           )}
           {!isFinished && pelada.votingStatus === 'open' && (

@@ -446,6 +446,7 @@ export function computeAllPlayersStats(
       losses: 0,
       goals: 0,
       assists: 0,
+      saves: 0,
       lineTitles: 0,
       bestPlayerAwards: 0,
       bestGoalkeeperAwards: 0,
@@ -467,7 +468,11 @@ export function computeAllPlayersStats(
       let matchWins = 0;
       let matchDraws = 0;
       let matchLosses = 0;
+      let playerSaves = 0;
       for (const m of matchesByPelada.get(pelada.id) ?? []) {
+        for (const sv of [...(m.homeSaves ?? []), ...(m.awaySaves ?? [])]) {
+          if (sv.playerId === player.id) playerSaves += sv.count;
+        }
         const side = playerSideInMatch(m, pelada, player.id);
         if (!side) continue;
         const mine = side === 'home' ? m.homeGoals : m.awayGoals;
@@ -483,6 +488,7 @@ export function computeAllPlayersStats(
         !assignedLineId &&
         playerGoals === 0 &&
         playerAssists === 0 &&
+        playerSaves === 0 &&
         roundMatchesPlayed === 0 &&
         roundAwardsForPlayer.length === 0
       ) {
@@ -492,6 +498,7 @@ export function computeAllPlayersStats(
       if (wasPresent || roundMatchesPlayed > 0) acc.participations += 1;
       acc.goals += playerGoals;
       acc.assists += playerAssists;
+      acc.saves += playerSaves;
       acc.matchesPlayed += roundMatchesPlayed;
       acc.wins += matchWins;
       acc.draws += matchDraws;
@@ -519,6 +526,7 @@ export function computeAllPlayersStats(
         lineColorHex: lineObj?.colorHex,
         goals: playerGoals,
         assists: playerAssists,
+        saves: playerSaves,
         matchWins,
         matchDraws,
         matchLosses,
@@ -537,6 +545,7 @@ export function computeAllPlayersStats(
       matchLosses: acc.losses,
       goals: acc.goals,
       assists: acc.assists,
+      saves: acc.saves,
       efficiency: acc.matchesPlayed > 0 ? Math.round((pointsWon / (acc.matchesPlayed * 3)) * 100) : 0,
       goalsPerMatch: acc.matchesPlayed > 0 ? Number((acc.goals / acc.matchesPlayed).toFixed(2)) : 0,
       goalsPerPelada:

@@ -121,6 +121,8 @@ export interface Pelada {
   playersPerLine: number;
   participatingLineIds: string[];
   lineRosters: Record<string, string[]>; // lineId -> playerId[]
+  /** Quem vai no gol de cada linha nesta pelada (lineId -> playerId), escolhido entre eles. */
+  lineKeepers?: Record<string, string>;
   /** Jogadores que confirmaram presença. */
   confirmedPlayerIds: string[];
   /** Jogadores que informaram que não vão. */
@@ -157,6 +159,12 @@ export interface MatchRecord {
   awayScorers: MatchScorerEntry[];
   homeAssists: MatchScorerEntry[];
   awayAssists: MatchScorerEntry[];
+  /** Defesas dos goleiros (vazio em jogos antigos). */
+  homeSaves?: MatchScorerEntry[];
+  awaySaves?: MatchScorerEntry[];
+  /** Quem ficou no gol de cada lado neste jogo. */
+  homeKeeperId?: string;
+  awayKeeperId?: string;
   /** Escalação de cada lado no momento do jogo (vazio em jogos antigos → usa a escalação da pelada). */
   homePlayerIds: string[];
   awayPlayerIds: string[];
@@ -273,6 +281,8 @@ export interface PlayerRoundPerformance {
   lineColorHex?: string;
   goals: number;
   assists: number;
+  /** Defesas (goleiro) */
+  saves: number;
   matchWins: number;
   matchDraws: number;
   matchLosses: number;
@@ -290,6 +300,8 @@ export interface PlayerComputedStats {
   matchLosses: number;
   goals: number;
   assists: number;
+  /** Defesas (goleiro) */
+  saves: number;
   /** Aproveitamento (%) = pontos conquistados / pontos disputados. */
   efficiency: number;
   goalsPerMatch: number;

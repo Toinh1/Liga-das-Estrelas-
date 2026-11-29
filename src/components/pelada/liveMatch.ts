@@ -32,6 +32,10 @@ export interface LiveMatchState {
   awayScorers?: Record<string, number>;
   homeAssists?: Record<string, number>;
   awayAssists?: Record<string, number>;
+  homeSaves?: Record<string, number>;
+  awaySaves?: Record<string, number>;
+  homeKeeperId?: string;
+  awayKeeperId?: string;
 }
 
 const key = (peladaId: string) => `fb3_live_match_${peladaId}`;

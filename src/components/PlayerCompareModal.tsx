@@ -77,7 +77,7 @@ export const PlayerCompareModal: React.FC<{ base: Player; onClose: () => void }>
         </div>
       </div>
       <div className="text-[11px] text-slate-400">
-        <span className="text-emerald-400 font-bold">{s?.matchWins ?? 0}V</span> • {s?.goals ?? 0} gols • {s?.efficiency ?? 0}%
+        <span className="text-lime-400 font-bold">{s?.matchWins ?? 0}V</span> • {s?.goals ?? 0} gols • {s?.efficiency ?? 0}%
       </div>
     </div>
   );

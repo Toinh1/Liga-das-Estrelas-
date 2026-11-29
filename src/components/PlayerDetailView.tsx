@@ -52,6 +52,9 @@ export const PlayerDetailView: React.FC<{
     { icon: ThumbsDown, tone: 'rose', value: st?.matchLosses ?? 0, label: 'Derrotas' },
     { icon: Flame, tone: 'lime', value: st?.goals ?? 0, label: 'Gols' },
     { icon: HandHelping, tone: 'sky', value: st?.assists ?? 0, label: 'Assistências' },
+    ...(player.position === 'Goleiro' || (st?.saves ?? 0) > 0
+      ? [{ icon: Shield, tone: 'yellow' as TileTone, value: st?.saves ?? 0, label: 'Defesas' }]
+      : []),
     { icon: Gauge, tone: 'slate', value: (st?.goalsPerMatch ?? 0).toFixed(2).replace('.', ','), label: 'Gols / partida' },
     { icon: Percent, tone: 'emerald', value: `${st?.efficiency ?? 0}%`, label: 'Aproveitamento' },
     { icon: UserCheck, tone: 'orange', value: st?.participations ?? 0, label: 'Presenças' },
@@ -230,7 +233,7 @@ export const PlayerDetailView: React.FC<{
                     <span className="text-xs font-bold text-white truncate">{h.peladaTitle}</span>
                   </div>
                   <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-emerald-400">{h.matchWins}V</span>
+                    <span className="text-lime-400">{h.matchWins}V</span>
                     <span className="text-slate-400">{h.matchDraws}E</span>
                     <span className="text-rose-400">{h.matchLosses}D</span>
                   </div>
@@ -265,7 +268,7 @@ export const PlayerDetailView: React.FC<{
           data={evolution}
           series={[
             { key: 'goals', label: 'Gols', color: '#52CC33' },
-            { key: 'assists', label: 'Assistências', color: '#38BDF8' },
+            { key: 'assists', label: 'Assistências', color: '#62A8B5' },
             { key: 'wins', label: 'Vitórias', color: '#52525B' },
           ]}
           emptyText="Ainda sem partidas registradas."

@@ -312,6 +312,12 @@ export interface MatchInput {
   awayScorers: MatchScorerEntry[];
   homeAssists: MatchScorerEntry[];
   awayAssists: MatchScorerEntry[];
+  /** Defesas dos goleiros */
+  homeSaves?: MatchScorerEntry[];
+  awaySaves?: MatchScorerEntry[];
+  /** Quem ficou no gol de cada lado */
+  homeKeeperId?: string;
+  awayKeeperId?: string;
   /** Tempo cronometrado (segundos), quando o jogo foi feito com o cronômetro. */
   durationSec?: number;
 }
@@ -345,6 +351,9 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   const awayScorers = sanitizeEntries(input.awayScorers);
   const homeAssists = sanitizeEntries(input.homeAssists);
   const awayAssists = sanitizeEntries(input.awayAssists);
+  const homeSaves = sanitizeEntries(input.homeSaves ?? []);
+  const awaySaves = sanitizeEntries(input.awaySaves ?? []);
+  if ([...homeSaves, ...awaySaves].some((e) => e.count > 99)) fail('Número de defesas fora do limite.');
 
   if (sum(homeScorers) > homeGoals || sum(awayScorers) > awayGoals) {
     fail('A soma dos gols individuais não pode passar do placar.');
@@ -364,11 +373,19 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   const awayPlayerIds = rosterFor(input.awayLineId);
   const outside = (entries: MatchScorerEntry[], roster: string[]) =>
     roster.length > 0 && entries.some((e) => !roster.includes(e.playerId));
-  if (outside([...homeScorers, ...homeAssists], homePlayerIds)) {
+  if (outside([...homeScorers, ...homeAssists, ...homeSaves], homePlayerIds)) {
     fail('Há jogador marcado que não pertence à linha mandante.');
   }
-  if (outside([...awayScorers, ...awayAssists], awayPlayerIds)) {
+  if (outside([...awayScorers, ...awayAssists, ...awaySaves], awayPlayerIds)) {
     fail('Há jogador marcado que não pertence à linha visitante.');
+  }
+  const keeper = (id: string | undefined, roster: string[]) =>
+    id && (roster.length === 0 || roster.includes(id)) ? id : undefined;
+  const homeKeeperId = keeper(input.homeKeeperId, homePlayerIds);
+  const awayKeeperId = keeper(input.awayKeeperId, awayPlayerIds);
+  // Defesa só de quem estava no gol
+  if (homeSaves.some((e) => e.playerId !== homeKeeperId) || awaySaves.some((e) => e.playerId !== awayKeeperId)) {
+    fail('Defesas só podem ser do goleiro de cada lado.');
   }
 
   return {
@@ -382,6 +399,10 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
       awayScorers,
       homeAssists,
       awayAssists,
+      homeSaves,
+      awaySaves,
+      homeKeeperId,
+      awayKeeperId,
       homePlayerIds,
       awayPlayerIds,
     },
@@ -1029,6 +1050,20 @@ export const babaService = {
     });
   },
 
+  /** Escolhe quem vai no gol de uma linha nesta pelada (null = volta ao goleiro cadastrado). */
+  async setLineKeeper(peladaId: string, lineId: string, playerId: string | null): Promise<void> {
+    requireAdmin();
+    return guard(async () => {
+      const pelada = getPelada(peladaId);
+      if (pelada.status === 'finished') fail('Esta pelada já foi encerrada.');
+      if (playerId && !(pelada.lineRosters[lineId] || []).includes(playerId)) fail('Esse jogador não está nessa linha.');
+      const next = { ...(pelada.lineKeepers ?? {}) };
+      if (playerId) next[lineId] = playerId;
+      else delete next[lineId];
+      await updateDoc(doc(db(), 'peladas', peladaId), { lineKeepers: next, updatedAt: nowIso() });
+    });
+  },
+
   /** Define a lista de suplentes (em ordem). Quem está confirmado não pode ser suplente. */
   async setReserves(peladaId: string, playerIds: string[]): Promise<void> {
     requireAdmin();
@@ -1080,7 +1115,11 @@ export const babaService = {
   },
 
   /** Grava a escalação (sorteio confirmado ou ajuste manual). Só confirmados podem ser escalados. */
-  async saveLineRosters(peladaId: string, rosters: Record<string, string[]>): Promise<void> {
+  /**
+   * Grava a escalação. `order` (opcional) é a ordem sorteada das linhas:
+   * 1ª linha, 2ª linha... (as duas primeiras começam jogando).
+   */
+  async saveLineRosters(peladaId: string, rosters: Record<string, string[]>, order?: string[]): Promise<void> {
     requireAdmin();
     return guard(async () => {
       const pelada = getPelada(peladaId);
@@ -1095,9 +1134,14 @@ export const babaService = {
           return true;
         });
       }
+      const sameLines =
+        order &&
+        order.length === pelada.participatingLineIds.length &&
+        order.every((id) => pelada.participatingLineIds.includes(id));
       await updateDoc(doc(db(), 'peladas', peladaId), {
         lineRosters: next,
         presentPlayerIds: Array.from(seen),
+        ...(sameLines ? { participatingLineIds: order } : {}),
         updatedAt: nowIso(),
       });
     });
@@ -1303,7 +1347,13 @@ export const babaService = {
       const existing = state().matches.find((m) => m.id === matchId);
       if (!existing) fail('Jogo não encontrado.');
       const { clean: data } = validateMatch({ ...input, peladaId: existing.peladaId }, existing);
-      await updateDoc(doc(db(), 'matches', matchId), { ...data, updatedAt: nowIso() });
+      await updateDoc(doc(db(), 'matches', matchId), {
+        ...data,
+        // null apaga o goleiro antigo (o Firestore não aceita undefined)
+        homeKeeperId: data.homeKeeperId ?? null,
+        awayKeeperId: data.awayKeeperId ?? null,
+        updatedAt: nowIso(),
+      });
     });
   },
 

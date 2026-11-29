@@ -19,6 +19,39 @@
   --color-yellow-200: #f3dfa6;
   --color-yellow-300: #e9c357;
   --color-yellow-400: #d9a92a;
+  --color-yellow-500: #b88a1c;
+
+  /* ------------------------------------------------------------
+     Paleta de apoio: as cores de destaque seguem o mesmo tom do app
+     (um pouco apagadas, puxadas para o quente), para nada "gritar".
+     verde (lime)   = ação principal, vitória, confirmado
+     dourado        = troféu, 1º lugar, atenção (amber = dourado)
+     azul (sky)     = informação, assistência, suplente
+     vermelho (rose)= excluir, erro, derrota
+     bronze (orange)= 3º lugar
+     ------------------------------------------------------------ */
+  --color-amber-100: #f7ecd0;
+  --color-amber-200: #f3dfa6;
+  --color-amber-300: #e9c357;
+  --color-amber-400: #d9a92a;
+  --color-amber-500: #b88a1c;
+
+  --color-sky-100: #e1eef0;
+  --color-sky-200: #bcdbe0;
+  --color-sky-300: #8ec3cc;
+  --color-sky-400: #62a8b5;
+  --color-sky-500: #468b98;
+
+  --color-rose-100: #f8e1dc;
+  --color-rose-200: #f1c0b6;
+  --color-rose-300: #e8978a;
+  --color-rose-400: #dc6f60;
+  --color-rose-500: #c8513f;
+  --color-rose-950: #2a110d;
+
+  --color-orange-300: #d9a57e;
+  --color-orange-400: #c78b5e;
+  --color-orange-500: #a96f45;
 
   /* Cinzas puxados para o verde (no lugar do cinza-azulado padrão) */
   --color-slate-100: #eef1ec;

@@ -3,7 +3,8 @@ import { Flag, Minus, Pause, Play, Plus, RotateCcw, Timer } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService, newId, type MatchInput } from '../../services/babaService';
 import type { LineTeam, MatchRecord, MatchScorerEntry, Pelada, Player } from '../../types/domain';
-import { Modal, PlayerAvatar, playerLabel, primaryBtn } from '../ui';
+import { GkTag, Modal, PlayerAvatar, playerLabel, primaryBtn } from '../ui';
+import { lineKeeperId } from '../../utils/keepers';
 import {
   DURATION_OPTIONS,
   GOALS_TO_WIN,
@@ -48,7 +49,7 @@ const Stepper: React.FC<{
   value: number;
   onChange: (v: number) => void;
   max?: number;
-  tone?: 'lime' | 'sky';
+  tone?: 'lime' | 'sky' | 'gold';
   label: string;
 }> = ({ value, onChange, max = 99, tone = 'lime', label }) => (
   <div className="flex items-center gap-1" aria-label={label}>
@@ -61,7 +62,7 @@ const Stepper: React.FC<{
     >
       <Minus className="w-4 h-4" />
     </button>
-    <span className={`w-6 text-center font-display text-xl font-bold tabular-nums ${value > 0 ? (tone === 'lime' ? 'text-lime-400' : 'text-sky-400') : 'text-slate-600'}`}>
+    <span className={`w-6 text-center font-display text-xl font-bold tabular-nums ${value > 0 ? (tone === 'lime' ? 'text-lime-400' : tone === 'gold' ? 'text-yellow-300' : 'text-sky-400') : 'text-slate-600'}`}>
       {value}
     </span>
     <button
@@ -69,7 +70,11 @@ const Stepper: React.FC<{
       disabled={value >= max}
       onClick={() => onChange(value + 1)}
       className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer ${
-        tone === 'lime' ? 'bg-lime-400/15 text-lime-400 active:bg-lime-400/30' : 'bg-sky-400/15 text-sky-400 active:bg-sky-400/30'
+        tone === 'lime'
+          ? 'bg-lime-400/15 text-lime-400 active:bg-lime-400/30'
+          : tone === 'gold'
+          ? 'bg-yellow-400/15 text-yellow-300 active:bg-yellow-400/30'
+          : 'bg-sky-400/15 text-sky-400 active:bg-sky-400/30'
       }`}
       aria-label={`Aumentar ${label}`}
     >
@@ -123,11 +128,15 @@ export const MatchEditorModal: React.FC<{
   const [awayScorers, setAwayScorers] = useState<Counts>(match ? toCounts(match.awayScorers) : saved?.awayScorers ?? {});
   const [homeAssists, setHomeAssists] = useState<Counts>(match ? toCounts(match.homeAssists) : saved?.homeAssists ?? {});
   const [awayAssists, setAwayAssists] = useState<Counts>(match ? toCounts(match.awayAssists) : saved?.awayAssists ?? {});
+  const [homeSaves, setHomeSaves] = useState<Counts>(match ? toCounts(match.homeSaves ?? []) : saved?.homeSaves ?? {});
+  const [awaySaves, setAwaySaves] = useState<Counts>(match ? toCounts(match.awaySaves ?? []) : saved?.awaySaves ?? {});
   const resetAuthors = () => {
     setHomeScorers({});
     setAwayScorers({});
     setHomeAssists({});
     setAwayAssists({});
+    setHomeSaves({});
+    setAwaySaves({});
   };
 
   const playerById = useMemo(() => new Map((snapshot?.players ?? []).map((p) => [p.id, p])), [snapshot]);
@@ -144,16 +153,29 @@ export const MatchEditorModal: React.FC<{
     return ids.map((id) => playerById.get(id)).filter((p): p is Player => Boolean(p));
   };
 
+  /** Goleiro de cada lado neste jogo (pode revezar de um jogo para outro). */
+  const defaultKeeper = (lineId: string) => (lineId ? lineKeeperId(pelada, lineId, rosterOf(lineId)) ?? '' : '');
+  const [homeKeeper, setHomeKeeper] = useState<string>(
+    () => match?.homeKeeperId ?? saved?.homeKeeperId ?? defaultKeeper(match?.homeLineId ?? homeLineId)
+  );
+  const [awayKeeper, setAwayKeeper] = useState<string>(
+    () => match?.awayKeeperId ?? saved?.awayKeeperId ?? defaultKeeper(match?.awayLineId ?? awayLineId)
+  );
+
   const changeSideLine = (side: 'home' | 'away', lineId: string) => {
     if (side === 'home') {
       setHomeLineId(lineId);
       setHomeScorers({});
       setHomeAssists({});
+      setHomeSaves({});
+      setHomeKeeper(defaultKeeper(lineId));
       if (lineId === awayLineId) setAwayLineId(lines.find((l) => l.id !== lineId)?.id ?? '');
     } else {
       setAwayLineId(lineId);
       setAwayScorers({});
       setAwayAssists({});
+      setAwaySaves({});
+      setAwayKeeper(defaultKeeper(lineId));
       if (lineId === homeLineId) setHomeLineId(lines.find((l) => l.id !== lineId)?.id ?? '');
     }
   };
@@ -184,6 +206,10 @@ export const MatchEditorModal: React.FC<{
       awayScorers: toEntries(awayScorers),
       homeAssists: toEntries(homeAssists),
       awayAssists: toEntries(awayAssists),
+      homeSaves: homeKeeper ? toEntries(homeSaves).filter((e) => e.playerId === homeKeeper) : [],
+      awaySaves: awayKeeper ? toEntries(awaySaves).filter((e) => e.playerId === awayKeeper) : [],
+      homeKeeperId: homeKeeper || undefined,
+      awayKeeperId: awayKeeper || undefined,
       durationSec: live ? Math.round(elapsedOf(live) / 1000) : undefined,
     };
     const res = await runAction(
@@ -296,8 +322,8 @@ export const MatchEditorModal: React.FC<{
   // Guarda os autores junto da partida ao vivo (não se perdem se a tela fechar)
   useEffect(() => {
     if (match || !live) return;
-    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists });
-  }, [live, homeScorers, awayScorers, homeAssists, awayAssists]); // eslint-disable-line react-hooks/exhaustive-deps
+    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeKeeperId: homeKeeper, awayKeeperId: awayKeeper });
+  }, [live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeKeeper, awayKeeper]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Relógio da tela + fim automático pelo tempo
   useEffect(() => {
@@ -344,6 +370,11 @@ export const MatchEditorModal: React.FC<{
     const scored = total(scorers);
     const assisted = total(assists);
     const missing = goals - scored;
+    const saves = side === 'home' ? homeSaves : awaySaves;
+    const setSaves = side === 'home' ? setHomeSaves : setAwaySaves;
+    const keeperId = side === 'home' ? homeKeeper : awayKeeper;
+    const setKeeper = side === 'home' ? setHomeKeeper : setAwayKeeper;
+    const hasKeeper = roster.length > 0;
     return (
       <div key={side} className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -356,22 +387,40 @@ export const MatchEditorModal: React.FC<{
             {missing > 0 ? `${missing} gol(s) sem autor` : goals > 0 ? 'Todos os gols com autor' : 'Sem gols'}
           </span>
         </div>
-        {goals === 0 && !liveMode ? null : roster.length === 0 ? (
+        {goals === 0 && !liveMode && !hasKeeper ? null : roster.length === 0 ? (
           <div className="text-xs text-slate-500 px-3 py-2 rounded-xl bg-[#1B1F1B]">
             Esta linha não tem jogadores escalados. Defina os times para registrar autores.
           </div>
         ) : (
           <div className="rounded-2xl bg-[#1B1F1B] border border-white/5 divide-y divide-white/5">
+            <label className="flex items-center gap-2 px-3 py-2.5 bg-yellow-400/[0.04]">
+              <span className="text-base leading-none" aria-hidden>🧤</span>
+              <span className="text-sm font-semibold text-yellow-200 shrink-0">No gol:</span>
+              <select
+                value={keeperId}
+                onChange={(e) => setKeeper(e.target.value)}
+                aria-label={`Goleiro da ${line?.name ?? 'linha'}`}
+                className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-white border border-white/10 rounded-lg px-2 py-1.5 cursor-pointer"
+              >
+                <option value="" className="bg-[#131613]">Ninguém (sem contar defesas)</option>
+                {roster.map((p) => (
+                  <option key={p.id} value={p.id} className="bg-[#131613]">
+                    {playerLabel(p)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
               <span>Jogador</span>
               <span className="w-[104px] text-center">Gols</span>
               <span className="w-[104px] text-center">Assist.</span>
             </div>
             {roster.map((p) => (
-              <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 sm:gap-3 px-3 py-2.5">
+              <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-2 sm:gap-x-3 px-3 py-2.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <PlayerAvatar player={p} size={30} />
                   <span className="text-base font-semibold text-white truncate">{playerLabel(p)}</span>
+                  {p.id === keeperId && <GkTag />}
                 </div>
                 <Stepper
                   label={`gols de ${playerLabel(p)}`}
@@ -390,6 +439,17 @@ export const MatchEditorModal: React.FC<{
                   max={(assists[p.id] || 0) + Math.max(0, goals - assisted)}
                   onChange={(v) => setAssists({ ...assists, [p.id]: v })}
                 />
+                {p.id === keeperId && (
+                  <div className="col-span-3 flex items-center justify-between gap-2 pl-2 pr-1 py-1.5 rounded-lg bg-yellow-400/[0.06] border border-yellow-400/20">
+                    <span className="text-sm font-bold text-yellow-200">🧤 Defesas</span>
+                    <Stepper
+                      label={`defesas de ${playerLabel(p)}`}
+                      tone="gold"
+                      value={saves[p.id] || 0}
+                      onChange={(v) => setSaves({ ...saves, [p.id]: v })}
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>

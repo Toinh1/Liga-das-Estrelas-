@@ -17,9 +17,9 @@ const AWARD_STYLE: Record<PeriodAwardId, { icon: React.ElementType; color: strin
   craque: { icon: Crown, color: 'text-yellow-300', ring: 'border-yellow-400/40' },
   artilheiro: { icon: Flame, color: 'text-lime-400', ring: 'border-lime-400/40' },
   garcom: { icon: HandHelping, color: 'text-sky-400', ring: 'border-sky-400/40' },
-  goleiro: { icon: Shield, color: 'text-cyan-300', ring: 'border-cyan-400/40' },
-  rei_vitorias: { icon: Trophy, color: 'text-emerald-400', ring: 'border-emerald-400/40' },
-  revelacao: { icon: Sparkles, color: 'text-fuchsia-300', ring: 'border-fuchsia-400/40' },
+  goleiro: { icon: Shield, color: 'text-slate-100', ring: 'border-slate-300/40' },
+  rei_vitorias: { icon: Trophy, color: 'text-orange-300', ring: 'border-orange-400/40' },
+  revelacao: { icon: Sparkles, color: 'text-rose-300', ring: 'border-rose-400/40' },
 };
 
 const ROUND_LABEL = { best_player: 'Melhor da Pelada', best_goalkeeper: 'Melhor Goleiro', top_scorer: 'Artilheiro' } as const;

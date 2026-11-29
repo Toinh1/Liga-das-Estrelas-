@@ -52,7 +52,7 @@ export const StandingsTable: React.FC<{
                   )}
                   <td className="py-3.5 px-1 sm:px-1.5 text-center font-display text-xl font-bold text-lime-400">{row.points}</td>
                   <td className="py-3.5 px-1 sm:px-1.5 text-center text-slate-300">{row.played}</td>
-                  <td className="py-3.5 px-1 sm:px-1.5 text-center text-emerald-400">{row.wins}</td>
+                  <td className="py-3.5 px-1 sm:px-1.5 text-center text-lime-400">{row.wins}</td>
                   <td className="py-3.5 px-1 sm:px-1.5 text-center text-slate-400">{row.draws}</td>
                   <td className="py-3.5 px-1 sm:px-1.5 text-center text-rose-400">{row.losses}</td>
                   <td className="hidden sm:table-cell py-3.5 px-1 sm:px-1.5 text-center text-slate-300">{row.goalsFor}</td>

@@ -77,6 +77,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               const away = lineMap.get(m.awayLineId);
               const goals = [names(m.homeScorers), names(m.awayScorers)].filter(Boolean).join(' · ');
               const assists = [names(m.homeAssists), names(m.awayAssists)].filter(Boolean).join(' · ');
+              const saves = [names(m.homeSaves ?? []), names(m.awaySaves ?? [])].filter(Boolean).join(' · ');
               const homeWon = m.homeGoals > m.awayGoals;
               const awayWon = m.awayGoals > m.homeGoals;
               return (
@@ -117,14 +118,14 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                           }
                           title="Excluir jogo"
                           aria-label={`Excluir o jogo ${m.orderIndex}`}
-                          className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-40"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-rose-500/25 bg-rose-500/[0.07] text-rose-300/90 hover:bg-rose-500/15 hover:border-rose-400/60 hover:text-rose-200 active:scale-95 transition cursor-pointer disabled:opacity-40"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" strokeWidth={2.25} />
                         </button>
                       </div>
                     )}
                   </div>
-                  {(goals || assists || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
+                  {(goals || assists || saves || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
                     <div className="pl-9 text-xs text-slate-400 space-y-0.5">
                       {m.durationSec ? (
                         <p className="inline-flex items-center gap-1 text-slate-500">
@@ -141,6 +142,11 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                       {assists && (
                         <p>
                           <span className="text-slate-500">Assist.:</span> {assists}
+                        </p>
+                      )}
+                      {saves && (
+                        <p>
+                          <span className="text-slate-500">🧤 Defesas:</span> {saves}
                         </p>
                       )}
                     </div>

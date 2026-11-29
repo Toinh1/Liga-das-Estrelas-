@@ -95,7 +95,7 @@ export const PeladaCeremonyModal: React.FC = () => {
               style={{
                 left: `${(i * 7 + 5) % 96}%`,
                 top: '-12px',
-                backgroundColor: i % 3 === 0 ? '#E9AE17' : i % 3 === 1 ? '#52CC33' : '#38BDF8',
+                backgroundColor: i % 3 === 0 ? '#D9A92A' : i % 3 === 1 ? '#52CC33' : '#62A8B5',
                 animation: `confettiDrop ${2.6 + (i % 4) * 0.6}s linear infinite`,
                 animationDelay: `${(i % 5) * 0.35}s`,
               }}
@@ -347,7 +347,7 @@ export const PeladaCeremonyModal: React.FC = () => {
                           {row.points}
                         </td>
                         <td className="py-2.5 px-1.5 text-center text-slate-300">{row.played}</td>
-                        <td className="py-2.5 px-1.5 text-center text-emerald-400">{row.wins}</td>
+                        <td className="py-2.5 px-1.5 text-center text-lime-400">{row.wins}</td>
                         <td className="py-2.5 px-1.5 text-center text-slate-300">{row.draws}</td>
                         <td className="py-2.5 px-1.5 text-center text-rose-400">{row.losses}</td>
                         <td className="py-2.5 px-2 text-center font-semibold text-slate-200">

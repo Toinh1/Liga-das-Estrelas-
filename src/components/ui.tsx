@@ -98,7 +98,7 @@ export const StatTile: React.FC<{
   const color = {
     white: 'text-white',
     lime: 'text-lime-400',
-    emerald: 'text-emerald-400',
+    emerald: 'text-lime-300',
     rose: 'text-rose-400',
     yellow: 'text-yellow-400',
     sky: 'text-sky-400',
@@ -145,10 +145,12 @@ export const PlayerAvatar: React.FC<{ player?: Player; size?: number; className?
 /** Selo curto de goleiro, no lugar do emoji de luva. */
 export const GkTag: React.FC = () => (
   <span
-    className="inline-flex items-center px-1 h-4 rounded border border-sky-400/40 text-[9px] font-bold tracking-wide text-sky-300 shrink-0"
+    className="inline-flex items-center justify-center text-[15px] leading-none shrink-0"
     title="Goleiro"
+    role="img"
+    aria-label="Goleiro"
   >
-    GOL
+    🧤
   </span>
 );
 
@@ -347,7 +349,7 @@ export type TileTone = 'lime' | 'orange' | 'emerald' | 'rose' | 'sky' | 'yellow'
 const TILE_TONES: Record<TileTone, string> = {
   lime: 'text-lime-400',
   orange: 'text-orange-400',
-  emerald: 'text-emerald-400',
+  emerald: 'text-lime-300',
   rose: 'text-rose-400',
   sky: 'text-sky-400',
   yellow: 'text-yellow-300',
