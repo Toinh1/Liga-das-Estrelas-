@@ -52,6 +52,7 @@ import {
   type VoteRecord,
 } from '../types/domain';
 import { createPlayerAvatarSvg } from '../utils/mediaAssets';
+import { applySubstitution } from '../utils/substitution';
 import {
   computePeladaStandings,
   computeRoundTopScorers,
@@ -348,8 +349,9 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   if (sum(homeScorers) > homeGoals || sum(awayScorers) > awayGoals) {
     fail('A soma dos gols individuais não pode passar do placar.');
   }
-  if (sum(homeAssists) > sum(homeScorers) || sum(awayAssists) > sum(awayScorers)) {
-    fail('Há mais assistências do que gols com autor identificado.');
+  // Assistência não depende de marcar o autor do gol: só não passa do placar
+  if (sum(homeAssists) > homeGoals || sum(awayAssists) > awayGoals) {
+    fail('Há mais assistências do que gols no placar.');
   }
 
   // Na correção de um jogo, vale a escalação gravada nele (os times podem ter mudado depois)
@@ -885,6 +887,7 @@ export const babaService = {
     location: string;
     participatingLineIds: string[];
     confirmedPlayerIds: string[];
+    reservePlayerIds?: string[];
   }): Promise<string> {
     requireAdmin();
     return guard(async () => {
@@ -914,6 +917,9 @@ export const babaService = {
         lineRosters,
         confirmedPlayerIds: Array.from(new Set(input.confirmedPlayerIds)),
         declinedPlayerIds: [],
+        reservePlayerIds: Array.from(new Set(input.reservePlayerIds ?? [])).filter(
+          (id) => !input.confirmedPlayerIds.includes(id)
+        ),
         presentPlayerIds: [],
         votingStatus: 'not_started',
         allowPlayerUploads: true,
@@ -955,6 +961,7 @@ export const babaService = {
         declinedPlayerIds: status === 'declined' ? arrayUnion(playerId) : arrayRemove(playerId),
         updatedAt: nowIso(),
       };
+      if (status === 'confirmed') updates.reservePlayerIds = arrayRemove(playerId);
       // Quem deixa de estar confirmado sai das linhas
       if (status !== 'confirmed' && Object.values(pelada.lineRosters).some((r) => r.includes(playerId))) {
         const nextRosters: Record<string, string[]> = {};
@@ -981,10 +988,92 @@ export const babaService = {
       }
       await updateDoc(doc(db(), 'peladas', peladaId), {
         confirmedPlayerIds: ids,
+        reservePlayerIds: (pelada.reservePlayerIds ?? []).filter((pid) => !ids.includes(pid)),
         declinedPlayerIds: pelada.declinedPlayerIds.filter((pid) => !ids.includes(pid)),
         lineRosters: nextRosters,
         presentPlayerIds: Object.values(nextRosters).flat(),
         expectedPlayers: ids.length,
+        updatedAt: nowIso(),
+      });
+    });
+  },
+
+  /**
+   * Troca dois jogadores de linha (um no lugar do outro) ou, se quem entra está fora
+   * das linhas, substitui: quem entra é confirmado e quem sai deixa a pelada.
+   */
+  async substitutePlayer(peladaId: string, outId: string, inId: string): Promise<{ fromOutside: boolean }> {
+    requireAdmin();
+    return guard(async () => {
+      const pelada = getPelada(peladaId);
+      if (pelada.status === 'finished') fail('Pelada encerrada. Reabra para alterar as linhas.');
+      let res;
+      try {
+        res = applySubstitution(pelada.lineRosters, pelada.participatingLineIds, outId, inId);
+      } catch (e) {
+        fail((e as Error).message);
+      }
+      const confirmed = res.fromOutside
+        ? [...pelada.confirmedPlayerIds.filter((id) => id !== outId && id !== inId), inId]
+        : pelada.confirmedPlayerIds;
+      await updateDoc(doc(db(), 'peladas', peladaId), {
+        lineRosters: res.rosters,
+        presentPlayerIds: Object.values(res.rosters).flat(),
+        confirmedPlayerIds: confirmed,
+        reservePlayerIds: (pelada.reservePlayerIds ?? []).filter((id) => id !== inId),
+        declinedPlayerIds: pelada.declinedPlayerIds.filter((id) => id !== inId),
+        expectedPlayers: confirmed.length,
+        updatedAt: nowIso(),
+      });
+      return { fromOutside: res.fromOutside };
+    });
+  },
+
+  /** Define a lista de suplentes (em ordem). Quem está confirmado não pode ser suplente. */
+  async setReserves(peladaId: string, playerIds: string[]): Promise<void> {
+    requireAdmin();
+    return guard(async () => {
+      const pelada = getPelada(peladaId);
+      if (pelada.status === 'finished') fail('Esta pelada já foi encerrada.');
+      const ids = Array.from(new Set(playerIds)).filter((id) => !pelada.confirmedPlayerIds.includes(id));
+      await updateDoc(doc(db(), 'peladas', peladaId), {
+        reservePlayerIds: ids,
+        declinedPlayerIds: pelada.declinedPlayerIds.filter((id) => !ids.includes(id)),
+        updatedAt: nowIso(),
+      });
+    });
+  },
+
+  /**
+   * O suplente entra na lista principal. Com `replacingId`, ele entra NO LUGAR de quem
+   * faltou: quem sai vai para "não vai" e, se já houver times, o suplente fica na linha dele.
+   */
+  async promoteReserve(peladaId: string, reserveId: string, replacingId?: string): Promise<void> {
+    requireAdmin();
+    return guard(async () => {
+      const pelada = getPelada(peladaId);
+      if (pelada.status === 'finished') fail('Esta pelada já foi encerrada.');
+      let confirmed = pelada.confirmedPlayerIds.filter((id) => id !== reserveId);
+      let declined = pelada.declinedPlayerIds.filter((id) => id !== reserveId);
+      let rosters = pelada.lineRosters;
+      if (replacingId) {
+        const idx = confirmed.indexOf(replacingId);
+        if (idx >= 0) confirmed[idx] = reserveId; // fica na mesma posição da lista
+        else confirmed.push(reserveId);
+        confirmed = confirmed.filter((id) => id !== replacingId);
+        if (!declined.includes(replacingId)) declined = [...declined, replacingId];
+        const inLine = pelada.participatingLineIds.some((lid) => (rosters[lid] || []).includes(replacingId));
+        if (inLine) rosters = applySubstitution(rosters, pelada.participatingLineIds, replacingId, reserveId).rosters;
+      } else {
+        confirmed.push(reserveId);
+      }
+      await updateDoc(doc(db(), 'peladas', peladaId), {
+        confirmedPlayerIds: confirmed,
+        declinedPlayerIds: declined,
+        reservePlayerIds: (pelada.reservePlayerIds ?? []).filter((id) => id !== reserveId),
+        lineRosters: rosters,
+        presentPlayerIds: Object.values(rosters).flat(),
+        expectedPlayers: confirmed.length,
         updatedAt: nowIso(),
       });
     });

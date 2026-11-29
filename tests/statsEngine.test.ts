@@ -297,3 +297,29 @@ test('empate em tudo no 1º lugar exige jogo de desempate', async () => {
   assert.equal(determineChampionLineId(st2), 'P');
 });
 
+test('troca entre linhas e substituição por quem está fora', async () => {
+  const { applySubstitution } = await import('../src/utils/substitution.ts');
+  const r = { A: ['a1', 'a2', 'a3'], B: ['b1', 'b2', 'b3'] };
+  // troca: a2 (Azul) <-> b2 (Branca), cada um na posição do outro
+  const t = applySubstitution(r, ['A', 'B'], 'a2', 'b2');
+  assert.deepEqual(t.rosters, { A: ['a1', 'b2', 'a3'], B: ['b1', 'a2', 'b3'] });
+  assert.equal(t.fromOutside, false);
+  assert.deepEqual(r.A, ['a1', 'a2', 'a3']); // não altera o original
+  // substituição: x1 (fora) entra no lugar de a3
+  const sub = applySubstitution(r, ['A', 'B'], 'a3', 'x1');
+  assert.deepEqual(sub.rosters.A, ['a1', 'a2', 'x1']);
+  assert.equal(sub.fromOutside, true);
+  assert.throws(() => applySubstitution(r, ['A', 'B'], 'a1', 'a2'), /mesma linha/);
+  assert.throws(() => applySubstitution(r, ['A', 'B'], 'zz', 'a2'), /nenhuma linha/);
+});
+
+test('lista com "Suplentes:" separa a suplência (numeração recomeça)', async () => {
+  const { resolveRoster } = await import('../src/utils/rosterParser.ts');
+  const text = ['1 João', '2 Pedro', '3 Lucas', '', '🔁 SUPLENTES:', '1 Marcos', '2 Tiago'].join(String.fromCharCode(10));
+  const { items } = resolveRoster(text, [], {});
+  assert.deepEqual(items.filter((i) => !i.reserve).map((i) => i.name), ['João', 'Pedro', 'Lucas']);
+  assert.deepEqual(items.filter((i) => i.reserve).map((i) => i.name), ['Marcos', 'Tiago']);
+  const dash = resolveRoster(['1- Ana', '2- Bia', 'Reservas', '1- Caio'].join(String.fromCharCode(10)), [], {}).items;
+  assert.deepEqual(dash.map((i) => [i.name, Boolean(i.reserve)]), [['Ana', false], ['Bia', false], ['Caio', true]]);
+});
+

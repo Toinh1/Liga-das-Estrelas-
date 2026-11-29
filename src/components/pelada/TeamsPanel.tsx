@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ClipboardCopy, Palette, RefreshCw, Scale, Shuffle, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Check, ChevronDown, ClipboardCopy, Palette, RefreshCw, Scale, Shuffle, Trash2, X } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService } from '../../services/babaService';
 import { MAX_LINES, MIN_LINES, pickLineIds, suggestTeamCount, teamSplitLabel, type LineTeam, type Pelada, type Player } from '../../types/domain';
@@ -12,6 +12,7 @@ import {
   type TeamSummary,
 } from '../../utils/teamBalancer';
 import { LineBadge } from '../LineBadge';
+import { SwapPlayerModal } from './SwapPlayerModal';
 import { EmptyState, GkTag, LevelBadge, PlayerAvatar, SkillMeter, ghostBtn, inputClass, playerLabel } from '../ui';
 
 const COLOR_PRESETS = [
@@ -64,6 +65,8 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
   const [levelsOpen, setLevelsOpen] = useState<boolean | null>(null);
   const [newLineName, setNewLineName] = useState('');
   const [newLineColorIdx, setNewLineColorIdx] = useState(0);
+  /** Jogador escolhido para trocar de linha / ser substituído */
+  const [swapFor, setSwapFor] = useState<Player | null>(null);
 
   const lines = useMemo(() => {
     if (!snapshot) return [] as LineTeam[];
@@ -413,6 +416,12 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
       {levelsSection}
 
       {/* TIMES */}
+      {canEdit && hasTeams && lines.length > 0 && (
+        <p className="flex items-center gap-2 text-sm text-slate-400">
+          <ArrowLeftRight className="w-4 h-4 text-lime-400 shrink-0" />
+          Toque no nome para trocar com alguém do mesmo nível ou substituir quem saiu.
+        </p>
+      )}
       {lines.length === 0 ? (
         <EmptyState title="Nenhuma linha selecionada" text="Escolha as cores das equipes em “Cores”." />
       ) : hasTeams || !canEdit ? (
@@ -448,12 +457,27 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                   <ul className="divide-y divide-white/[0.05]">
                     {teamPlayers.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2 px-4 py-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {isAdmin && <LevelBadge level={p.skillLevel} />}
-                          <PlayerAvatar player={p} size={30} />
-                          <span className="text-base font-medium text-white truncate">{playerLabel(p)}</span>
-                          {p.position === 'Goleiro' && <GkTag />}
-                        </div>
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            onClick={() => setSwapFor(p)}
+                            className="flex items-center gap-2.5 min-w-0 -my-1 py-1 pr-2 rounded-lg text-left hover:bg-white/[0.04] cursor-pointer"
+                            title={`Trocar ou substituir ${playerLabel(p)}`}
+                          >
+                            <LevelBadge level={p.skillLevel} />
+                            <PlayerAvatar player={p} size={30} />
+                            <span className="text-base font-medium text-white truncate">{playerLabel(p)}</span>
+                            {p.position === 'Goleiro' && <GkTag />}
+                            <ArrowLeftRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden />
+                          </button>
+                        ) : (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {isAdmin && <LevelBadge level={p.skillLevel} />}
+                            <PlayerAvatar player={p} size={30} />
+                            <span className="text-base font-medium text-white truncate">{playerLabel(p)}</span>
+                            {p.position === 'Goleiro' && <GkTag />}
+                          </div>
+                        )}
                         {canEdit && (
                           <LineColorPicker
                             lines={lines}
@@ -471,6 +495,17 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
           })}
         </div>
       ) : null}
+
+      {swapFor && (
+        <SwapPlayerModal
+          pelada={pelada}
+          lines={lines}
+          rosters={rosters}
+          player={swapFor}
+          onDraftChange={draft ? (next) => setDraft(next) : undefined}
+          onClose={() => setSwapFor(null)}
+        />
+      )}
 
       {/* CONFIRMADOS SEM TIME */}
       {hasTeams && unassigned.length > 0 && (

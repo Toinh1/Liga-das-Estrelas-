@@ -16,7 +16,15 @@ export interface EditableRosterItem {
   candidateIds: string[];
   /** Cadastrar como jogador novo mesmo existindo alguém com o mesmo nome. */
   forceNew?: boolean;
+  /** Veio depois de "Suplentes:" na lista. */
+  reserve?: boolean;
 }
+
+/** Recados no meio da lista ("Reta final do baba", "Obs: ..."): não são nomes. */
+const NOTE_LINE = /\b(baba|pelada|reta final|obs|observacao|pix|valor|horario|local|chegar|chegada)\b/;
+/** Cabeçalho da parte de suplentes: "Suplentes:", "Reservas", "Lista de espera"... */
+const RESERVE_HEADER = /^[^a-z0-9]*(suplentes?|suplencia|reservas?|banco|lista de espera|espera)\b[^a-z0-9]*$/;
+
 
 /** Texto sem acento e em minúsculas (usado só para reconhecer cabeçalhos da lista). */
 function foldStr(s: string): string {
@@ -87,13 +95,24 @@ export function parseRosterLines(text: string, existingPlayers: Player[]): Edita
   const lines = text.split(/\r?\n/);
   const result: EditableRosterItem[] = [];
   let inGoalkeeperSection = false;
-  const leadingMode = detectLeadingBareNumbers(lines);
+  let inReserveSection = false;
+  // A numeração costuma recomeçar nos suplentes: cada parte é analisada separada
+  const reserveAt = lines.findIndex((l) => RESERVE_HEADER.test(foldStr(l.trim())));
+  const mainMode = detectLeadingBareNumbers(reserveAt >= 0 ? lines.slice(0, reserveAt) : lines);
+  const reserveMode = reserveAt >= 0 ? detectLeadingBareNumbers(lines.slice(reserveAt + 1)) : mainMode;
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i].trim();
     if (!raw) continue;
 
     const lower = foldStr(raw);
+    const leadingMode = inReserveSection ? reserveMode : mainMode;
+
+    if (RESERVE_HEADER.test(lower)) {
+      inReserveSection = true;
+      inGoalkeeperSection = false;
+      continue;
+    }
 
     // Detecta cabeçalhos comuns de listas de WhatsApp
     if (/^(goleiros?|gks?)\s*:?$/i.test(lower)) {
@@ -102,11 +121,14 @@ export function parseRosterLines(text: string, existingPlayers: Player[]): Edita
     }
     if (/^(linhas?|jogadores|atletas|confirmados|lista.*)\s*:$/i.test(lower)) {
       inGoalkeeperSection = false;
+      inReserveSection = false;
       continue;
     }
     if (/^(lista da pelada|lista do baba|pelada de sabado|pelada de quarta|baba de quarta|liga das estrelas)/i.test(lower) && raw.includes(':')) {
       continue;
     }
+    // Recados sem número no meio da lista ("Reta final do baba", "Obs: ...", "Pix ...") não são nomes
+    if (!/^\s*\d/.test(raw) && NOTE_LINE.test(lower)) continue;
 
     // Remove numeração inicial ("01.", "1 -", "1)", "✅", "•", "-")
     let level: number | undefined;
@@ -156,6 +178,7 @@ export function parseRosterLines(text: string, existingPlayers: Player[]): Edita
       line: i,
       typedName: cleaned,
       candidateIds: candidates.map((p) => p.id),
+      ...(inReserveSection ? { reserve: true } : {}),
     });
   }
 

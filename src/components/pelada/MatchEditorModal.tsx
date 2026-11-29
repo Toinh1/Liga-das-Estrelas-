@@ -30,7 +30,7 @@ const toEntries = (c: Counts): MatchScorerEntry[] =>
     .map(([playerId, count]) => ({ playerId, count }));
 const total = (c: Counts) => Object.values(c).reduce((a, b) => a + b, 0);
 
-/** Tira assistências (das últimas para as primeiras) até caber no número de gols com autor. */
+/** Tira assistências (das últimas para as primeiras) até caber no placar. */
 const trimTo = (c: Counts, max: number): Counts => {
   let excess = total(c) - max;
   if (excess <= 0) return c;
@@ -56,24 +56,24 @@ const Stepper: React.FC<{
       type="button"
       disabled={value <= 0}
       onClick={() => onChange(Math.max(0, value - 1))}
-      className="w-7 h-7 rounded-lg bg-white/5 active:bg-white/15 flex items-center justify-center text-slate-300 disabled:opacity-30 cursor-pointer"
+      className="w-9 h-9 rounded-lg bg-white/5 active:bg-white/15 flex items-center justify-center text-slate-300 disabled:opacity-30 cursor-pointer"
       aria-label={`Diminuir ${label}`}
     >
-      <Minus className="w-3.5 h-3.5" />
+      <Minus className="w-4 h-4" />
     </button>
-    <span className={`w-5 text-center font-display font-extrabold ${value > 0 ? (tone === 'lime' ? 'text-lime-400' : 'text-sky-400') : 'text-slate-600'}`}>
+    <span className={`w-6 text-center font-display text-xl font-bold tabular-nums ${value > 0 ? (tone === 'lime' ? 'text-lime-400' : 'text-sky-400') : 'text-slate-600'}`}>
       {value}
     </span>
     <button
       type="button"
       disabled={value >= max}
       onClick={() => onChange(value + 1)}
-      className={`w-7 h-7 rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer ${
+      className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer ${
         tone === 'lime' ? 'bg-lime-400/15 text-lime-400 active:bg-lime-400/30' : 'bg-sky-400/15 text-sky-400 active:bg-sky-400/30'
       }`}
       aria-label={`Aumentar ${label}`}
     >
-      <Plus className="w-3.5 h-3.5" />
+      <Plus className="w-4 h-4" strokeWidth={2.6} />
     </button>
   </div>
 );
@@ -119,10 +119,16 @@ export const MatchEditorModal: React.FC<{
   );
   const [homeGoals, setHomeGoals] = useState(match?.homeGoals ?? initial?.homeGoals ?? saved?.homeGoals ?? 0);
   const [awayGoals, setAwayGoals] = useState(match?.awayGoals ?? initial?.awayGoals ?? saved?.awayGoals ?? 0);
-  const [homeScorers, setHomeScorers] = useState<Counts>(toCounts(match?.homeScorers ?? []));
-  const [awayScorers, setAwayScorers] = useState<Counts>(toCounts(match?.awayScorers ?? []));
-  const [homeAssists, setHomeAssists] = useState<Counts>(toCounts(match?.homeAssists ?? []));
-  const [awayAssists, setAwayAssists] = useState<Counts>(toCounts(match?.awayAssists ?? []));
+  const [homeScorers, setHomeScorers] = useState<Counts>(match ? toCounts(match.homeScorers) : saved?.homeScorers ?? {});
+  const [awayScorers, setAwayScorers] = useState<Counts>(match ? toCounts(match.awayScorers) : saved?.awayScorers ?? {});
+  const [homeAssists, setHomeAssists] = useState<Counts>(match ? toCounts(match.homeAssists) : saved?.homeAssists ?? {});
+  const [awayAssists, setAwayAssists] = useState<Counts>(match ? toCounts(match.awayAssists) : saved?.awayAssists ?? {});
+  const resetAuthors = () => {
+    setHomeScorers({});
+    setAwayScorers({});
+    setHomeAssists({});
+    setAwayAssists({});
+  };
 
   const playerById = useMemo(() => new Map((snapshot?.players ?? []).map((p) => [p.id, p])), [snapshot]);
   const lineById = new Map(lines.map((l) => [l.id, l]));
@@ -203,6 +209,7 @@ export const MatchEditorModal: React.FC<{
     saveDuration(durationMin);
     setHomeGoals(0);
     setAwayGoals(0);
+    resetAuthors();
     persist({
       matchId: idRef.current,
       homeLineId,
@@ -255,6 +262,16 @@ export const MatchEditorModal: React.FC<{
     const next = { ...live, [field]: value };
     if (side === 'home') setHomeGoals(value);
     else setAwayGoals(value);
+    // Tirou um gol: autores e assistências não podem passar do placar
+    if (delta < 0) {
+      if (side === 'home') {
+        setHomeScorers((c) => trimTo(c, value));
+        setHomeAssists((c) => trimTo(c, value));
+      } else {
+        setAwayScorers((c) => trimTo(c, value));
+        setAwayAssists((c) => trimTo(c, value));
+      }
+    }
     if (delta > 0 && value >= GOALS_TO_WIN) finishLive(next, 'goals');
     else persist(next);
   };
@@ -272,8 +289,15 @@ export const MatchEditorModal: React.FC<{
     persist(null);
     setHomeGoals(0);
     setAwayGoals(0);
+    resetAuthors();
     setStep('setup');
   };
+
+  // Guarda os autores junto da partida ao vivo (não se perdem se a tela fechar)
+  useEffect(() => {
+    if (match || !live) return;
+    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists });
+  }, [live, homeScorers, awayScorers, homeAssists, awayAssists]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Relógio da tela + fim automático pelo tempo
   useEffect(() => {
@@ -305,7 +329,8 @@ export const MatchEditorModal: React.FC<{
   }, [step]);
 
   /** Bloco de autores de um lado (chamado como função para não remontar a cada toque). */
-  const Side = ({ side, lineId, goals, scorers, setScorers, assists, setAssists }: {
+  const Side = ({ side, lineId, goals, scorers, setScorers, assists, setAssists, liveMode }: {
+    liveMode?: boolean;
     side: 'home' | 'away';
     lineId: string;
     goals: number;
@@ -320,49 +345,49 @@ export const MatchEditorModal: React.FC<{
     const assisted = total(assists);
     const missing = goals - scored;
     return (
-      <div key={side} className="space-y-2">
+      <div key={side} className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: line?.colorHex }} />
-            <span className="text-sm font-extrabold text-white truncate">{line?.name}</span>
-            <span className="font-display font-extrabold text-lime-400">{goals}</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-4 h-4 rounded-md border border-white/25 shrink-0" style={{ backgroundColor: line?.colorHex }} />
+            <span className="font-display uppercase text-lg font-bold text-white truncate">{line?.name}</span>
+            <span className="font-display text-2xl font-bold text-lime-400 leading-none">{goals}</span>
           </div>
-          <span className={`text-[11px] font-bold ${missing > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
+          <span className={`text-xs font-bold text-right ${missing > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
             {missing > 0 ? `${missing} gol(s) sem autor` : goals > 0 ? 'Todos os gols com autor' : 'Sem gols'}
           </span>
         </div>
-        {goals === 0 ? null : roster.length === 0 ? (
+        {goals === 0 && !liveMode ? null : roster.length === 0 ? (
           <div className="text-xs text-slate-500 px-3 py-2 rounded-xl bg-[#1B1F1B]">
             Esta linha não tem jogadores escalados. Defina os times para registrar autores.
           </div>
         ) : (
           <div className="rounded-2xl bg-[#1B1F1B] border border-white/5 divide-y divide-white/5">
-            <div className="grid grid-cols-[1fr_auto_auto] gap-3 px-3 py-1.5 text-[10px] font-bold text-slate-500">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
               <span>Jogador</span>
-              <span className="w-[86px] text-center">Gols</span>
-              <span className="w-[86px] text-center">Assist.</span>
+              <span className="w-[104px] text-center">Gols</span>
+              <span className="w-[104px] text-center">Assist.</span>
             </div>
             {roster.map((p) => (
-              <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-1.5">
+              <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 sm:gap-3 px-3 py-2.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <PlayerAvatar player={p} size={22} />
-                  <span className="text-xs text-white truncate">{playerLabel(p)}</span>
+                  <PlayerAvatar player={p} size={30} />
+                  <span className="text-base font-semibold text-white truncate">{playerLabel(p)}</span>
                 </div>
                 <Stepper
                   label={`gols de ${playerLabel(p)}`}
                   value={scorers[p.id] || 0}
-                  max={(scorers[p.id] || 0) + Math.max(0, missing)}
+                  max={liveMode ? 99 : (scorers[p.id] || 0) + Math.max(0, missing)}
                   onChange={(v) => {
-                    const next = { ...scorers, [p.id]: v };
-                    setScorers(next);
-                    if (total(assists) > total(next)) setAssists(trimTo(assists, total(next)));
+                    setScorers({ ...scorers, [p.id]: v });
+                    // Ao vivo: gol de um jogador sem gol "sobrando" no placar já soma no placar
+                    if (liveMode && v > (scorers[p.id] || 0) && missing <= 0) liveGoal(side, 1);
                   }}
                 />
                 <Stepper
                   label={`assistências de ${playerLabel(p)}`}
                   tone="sky"
                   value={assists[p.id] || 0}
-                  max={(assists[p.id] || 0) + Math.max(0, scored - assisted)}
+                  max={(assists[p.id] || 0) + Math.max(0, goals - assisted)}
                   onChange={(v) => setAssists({ ...assists, [p.id]: v })}
                 />
               </div>
@@ -460,6 +485,15 @@ export const MatchEditorModal: React.FC<{
                     <Flag className="w-4 h-4" /> Encerrar partida
                   </button>
                 </div>
+                {/* Quem fez os gols e as assistências: já dá para marcar durante o jogo */}
+                <div className="space-y-4 pt-2">
+                  <p className="text-xs text-slate-400 text-center">
+                    Marque quem fez o gol e a assistência durante o jogo. O + de gol do jogador também soma no placar.
+                  </p>
+                  {Side({ side: 'home', lineId: live.homeLineId, goals: homeGoals, scorers: homeScorers, setScorers: setHomeScorers, assists: homeAssists, setAssists: setHomeAssists, liveMode: true })}
+                  {Side({ side: 'away', lineId: live.awayLineId, goals: awayGoals, scorers: awayScorers, setScorers: setAwayScorers, assists: awayAssists, setAssists: setAwayAssists, liveMode: true })}
+                </div>
+
                 <button type="button" onClick={cancelLive} className="w-full text-xs text-slate-500 hover:text-rose-300 underline underline-offset-4 cursor-pointer">
                   Cancelar partida
                 </button>
@@ -511,28 +545,38 @@ export const MatchEditorModal: React.FC<{
             const goals = side === 'home' ? homeGoals : awayGoals;
             const setGoals = side === 'home' ? setHomeGoals : setAwayGoals;
             const block = (
-              <div key={side} className="p-2.5 rounded-2xl bg-[#1B1F1B] border border-white/10 space-y-2">
-                <select
-                  value={lineId}
-                  onChange={(e) => changeSideLine(side, e.target.value)}
-                  className="w-full bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer"
-                  aria-label={side === 'home' ? 'Linha mandante' : 'Linha adversária'}
-                >
-                  {lines.map((l) => (
-                    <option key={l.id} value={l.id} className="bg-[#131613]">
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
+              <div
+                key={side}
+                className="p-2.5 rounded-2xl bg-[#1B1F1B] border-2 space-y-2"
+                style={{ borderColor: `${lineById.get(lineId)?.colorHex ?? '#ffffff'}80` }}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-5 h-5 rounded-md border border-white/30 shrink-0"
+                    style={{ backgroundColor: lineById.get(lineId)?.colorHex }}
+                    aria-hidden
+                  />
+                  <select
+                    value={lineId}
+                    onChange={(e) => changeSideLine(side, e.target.value)}
+                    className="w-full min-w-0 bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer"
+                    aria-label={side === 'home' ? 'Linha mandante' : 'Linha adversária'}
+                  >
+                    {lines.map((l) => (
+                      <option key={l.id} value={l.id} className="bg-[#131613]">
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {step !== 'setup' && <div className="flex items-center justify-center">
                   <Stepper label="placar" value={goals} max={50} onChange={(v) => {
                     setGoals(v);
                     // Ajusta autores se o placar diminuir
                     const sc = side === 'home' ? homeScorers : awayScorers;
-                    if (total(sc) > v) {
-                      side === 'home' ? setHomeScorers({}) : setAwayScorers({});
-                      side === 'home' ? setHomeAssists({}) : setAwayAssists({});
-                    }
+                    if (total(sc) > v) side === 'home' ? setHomeScorers({}) : setAwayScorers({});
+                    const as = side === 'home' ? homeAssists : awayAssists;
+                    if (total(as) > v) side === 'home' ? setHomeAssists(trimTo(as, v)) : setAwayAssists(trimTo(as, v));
                   }} />
                 </div>}
               </div>

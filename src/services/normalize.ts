@@ -43,6 +43,7 @@ export function normalizePelada(raw: Raw): Pelada {
     lineRosters: raw.lineRosters && typeof raw.lineRosters === 'object' ? raw.lineRosters : {},
     confirmedPlayerIds: arr<string>(raw.confirmedPlayerIds),
     declinedPlayerIds: arr<string>(raw.declinedPlayerIds),
+    reservePlayerIds: arr<string>(raw.reservePlayerIds),
     presentPlayerIds: arr<string>(raw.presentPlayerIds),
     votingStatus: raw.votingStatus || 'not_started',
     allowPlayerUploads: raw.allowPlayerUploads !== false,

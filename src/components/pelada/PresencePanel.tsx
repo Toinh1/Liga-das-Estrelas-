@@ -1,23 +1,25 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ClipboardCopy, ClipboardPaste, UserPlus, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, Check, ChevronDown, ClipboardCopy, ClipboardPaste, Repeat, UserPlus, X } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService } from '../../services/babaService';
 import { pickLineIds, suggestTeamCount, teamSplitLabel, type Pelada, type Player, type PresenceStatus } from '../../types/domain';
 import { resolveRoster, type RosterChoices } from '../../utils/rosterParser';
 import { RosterLinesEditor } from '../RosterLinesEditor';
 import { formatShortDateBR } from '../../utils/statsEngine';
-import { GkTag, PlayerAvatar, inputClass, playerLabel, primaryBtn } from '../ui';
+import { GkTag, Modal, PlayerAvatar, inputClass, playerLabel, primaryBtn } from '../ui';
 
 export function getPresenceGroups(pelada: Pelada, players: Player[]) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const confirmedSet = new Set(pelada.confirmedPlayerIds);
   const declinedSet = new Set(pelada.declinedPlayerIds);
+  const reserveSet = new Set((pelada.reservePlayerIds ?? []).filter((id) => !confirmedSet.has(id)));
   const pick = (ids: string[]) =>
     ids.map((id) => byId.get(id)).filter((p): p is Player => Boolean(p));
   return {
     confirmed: pick(pelada.confirmedPlayerIds),
-    declined: pick(pelada.declinedPlayerIds.filter((id) => !confirmedSet.has(id))),
-    pending: players.filter((p) => p.active && !confirmedSet.has(p.id) && !declinedSet.has(p.id)),
+    declined: pick(pelada.declinedPlayerIds.filter((id) => !confirmedSet.has(id) && !reserveSet.has(id))),
+    reserves: pick(Array.from(reserveSet)),
+    pending: players.filter((p) => p.active && !confirmedSet.has(p.id) && !declinedSet.has(p.id) && !reserveSet.has(p.id)),
   };
 }
 
@@ -27,6 +29,8 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
   const [importText, setImportText] = useState('');
   const [importChoices, setImportChoices] = useState<RosterChoices>({});
   const [addOpen, setAddOpen] = useState(false);
+  /** Confirmado que vai sair: pergunta qual suplente entra no lugar */
+  const [leaving, setLeaving] = useState<Player | null>(null);
 
   const groups = useMemo(
     () => (snapshot ? getPresenceGroups(pelada, snapshot.players) : null),
@@ -37,6 +41,8 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
   const isFinished = pelada.status === 'finished';
   const resolved = importText ? resolveRoster(importText, snapshot.players, importChoices) : null;
   const parsed = resolved?.items ?? [];
+  const parsedMain = parsed.filter((p) => !p.reserve);
+  const parsedReserves = parsed.filter((p) => p.reserve);
   const unanswered = resolved ? resolved.rows.filter((r) => r.ambiguous).length : 0;
 
   const setFor = (playerId: string, status: PresenceStatus) =>
@@ -44,12 +50,25 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
 
   const handleImport = async () => {
     if (parsed.length === 0) return;
+    const toInput = (it: (typeof parsed)[number]) => ({
+      name: it.name,
+      position: it.position,
+      matchedPlayerId: it.matchedPlayerId,
+      skillLevel: it.skillLevel,
+      forceNew: it.forceNew,
+    });
     const res = await runAction(async () => {
-      const ids = await babaService.ensurePlayersFromRoster(
-        parsed.map((it) => ({ name: it.name, position: it.position, matchedPlayerId: it.matchedPlayerId, skillLevel: it.skillLevel, forceNew: it.forceNew }))
-      );
+      const ids = parsedMain.length ? await babaService.ensurePlayersFromRoster(parsedMain.map(toInput)) : [];
+      const reserveIds = parsedReserves.length ? await babaService.ensurePlayersFromRoster(parsedReserves.map(toInput)) : [];
       const total = new Set([...pelada.confirmedPlayerIds, ...ids]).size;
       await babaService.setConfirmedList(pelada.id, [...pelada.confirmedPlayerIds, ...ids]);
+      if (reserveIds.length) {
+        const confirmedNow = new Set([...pelada.confirmedPlayerIds, ...ids]);
+        await babaService.setReserves(
+          pelada.id,
+          [...(pelada.reservePlayerIds ?? []), ...reserveIds].filter((id) => !confirmedNow.has(id))
+        );
+      }
       // 18 jogadores = 3 times, 24 = 4 times (só antes de ter times/jogos)
       const want = suggestTeamCount(total);
       const noTeamsYet =
@@ -77,6 +96,8 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
       '',
       `✅ *Confirmados (${groups.confirmed.length})*`,
       ...groups.confirmed.map((p, i) => `${i + 1}. ${playerLabel(p)}${p.position === 'Goleiro' ? ' (GK)' : ''}`),
+      groups.reserves.length ? `\n🔁 *Suplentes (${groups.reserves.length})*` : '',
+      ...groups.reserves.map((p, i) => `${i + 1}. ${playerLabel(p)}`),
       groups.declined.length ? `\n❌ *Não vão:* ${groups.declined.map(playerLabel).join(', ')}` : '',
     ]
       .filter((l) => l !== '')
@@ -107,7 +128,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
         (status === 'confirmed' ? (
           <button
             disabled={busyAction}
-            onClick={() => setFor(p.id, 'declined')}
+            onClick={() => (groups.reserves.length ? setLeaving(p) : setFor(p.id, 'declined'))}
             className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-40"
             title="Tirar da lista"
             aria-label={`Tirar ${playerLabel(p)} da lista`}
@@ -115,6 +136,15 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             <X className="w-4 h-4" />
           </button>
         ) : (
+          <div className="flex items-center gap-1.5 -mr-1 shrink-0">
+          <button
+            disabled={busyAction}
+            onClick={() => runAction(() => babaService.setReserves(pelada.id, [...(pelada.reservePlayerIds ?? []), p.id]), `${playerLabel(p)} na suplência`)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-400/40 text-sky-200 hover:bg-sky-400/10 text-xs font-semibold transition cursor-pointer disabled:opacity-40"
+            aria-label={`Colocar ${playerLabel(p)} como suplente`}
+          >
+            <Repeat className="w-3.5 h-3.5" /> Suplente
+          </button>
           <button
             disabled={busyAction}
             onClick={() => setFor(p.id, 'confirmed')}
@@ -123,6 +153,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
           >
             <Check className="w-3.5 h-3.5" strokeWidth={3} /> Confirmar
           </button>
+          </div>
         ))}
     </li>
   );
@@ -161,7 +192,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             rows={7}
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            placeholder={'Cole a lista com o nível na frente (1 = melhor, 6 = mais fraco):\nSaladinha 1\nPepeu 2\nPedro (GK) 3'}
+            placeholder={'Cole a lista com o nível na frente (1 = melhor, 6 = mais fraco):\nSaladinha 1\nPepeu 2\nPedro (GK) 3\n\nSuplentes:\nJoão 4'}
             className={`${inputClass} leading-relaxed`}
           />
           <RosterLinesEditor
@@ -178,7 +209,8 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             </span>
             {parsed.length > 0 && (
               <span className="w-full text-sm font-bold text-lime-300">
-                {teamSplitLabel(new Set([...pelada.confirmedPlayerIds, ...parsed.map((p) => p.matchedPlayerId ?? p.key)]).size)}
+                {teamSplitLabel(new Set([...pelada.confirmedPlayerIds, ...parsedMain.map((p) => p.matchedPlayerId ?? p.key)]).size)}
+                {parsedReserves.length > 0 && ` · ${parsedReserves.length} suplente(s)`}
               </span>
             )}
             {unanswered > 0 && (
@@ -211,6 +243,103 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
           </ul>
         )}
       </section>
+
+      {/* SUPLENTES */}
+      {(groups.reserves.length > 0 || canEdit) && (
+        <section className="space-y-2.5">
+          <div>
+            <h2 className="font-display font-bold uppercase text-lg text-white leading-none">
+              Suplentes <span className="text-slate-500">({groups.reserves.length})</span>
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">Se alguém da lista faltar, o 1º suplente entra no lugar.</p>
+          </div>
+          {groups.reserves.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-white/10 px-4 py-5 text-center text-sm text-slate-400">
+              Nenhum suplente. Use o botão "Suplente" em "Adicionar jogador à lista" ou escreva "Suplentes:" na lista importada.
+            </div>
+          ) : (
+            <ol className="rounded-xl bg-[#131613] border border-sky-400/20 divide-y divide-white/[0.06]">
+              {groups.reserves.map((p, i) => (
+                <li key={p.id} className="flex items-center justify-between gap-2 px-3.5 py-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-5 text-center font-display font-bold text-sky-300 tabular-nums">{i + 1}</span>
+                    <PlayerAvatar player={p} size={26} />
+                    <span className="text-sm text-white truncate">{playerLabel(p)}</span>
+                    {p.position === 'Goleiro' && <GkTag />}
+                  </div>
+                  {canEdit && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        disabled={busyAction}
+                        onClick={() => runAction(() => babaService.promoteReserve(pelada.id, p.id), `${playerLabel(p)} entrou na lista`)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-lime-400/40 text-lime-300 hover:bg-lime-400/10 text-xs font-semibold cursor-pointer disabled:opacity-40"
+                        aria-label={`Colocar ${playerLabel(p)} na lista principal`}
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" /> Entrar
+                      </button>
+                      <button
+                        disabled={busyAction}
+                        onClick={() =>
+                          runAction(() =>
+                            babaService.setReserves(pelada.id, (pelada.reservePlayerIds ?? []).filter((id) => id !== p.id))
+                          )
+                        }
+                        className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] cursor-pointer disabled:opacity-40"
+                        aria-label={`Tirar ${playerLabel(p)} da suplência`}
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+
+      {leaving && (
+        <Modal title="Quem entra no lugar?" onClose={() => setLeaving(null)}>
+          <div className="p-4 sm:p-5 space-y-3">
+            <p className="text-sm text-slate-300">
+              <strong className="text-white">{playerLabel(leaving)}</strong> sai da lista. Escolha o suplente que entra no lugar
+              {Object.values(pelada.lineRosters).some((ids) => ids.includes(leaving.id)) && ' (ele também fica no time de quem saiu)'}:
+            </p>
+            <ol className="rounded-xl bg-[#131613] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
+              {groups.reserves.map((r, i) => (
+                <li key={r.id}>
+                  <button
+                    disabled={busyAction}
+                    onClick={async () => {
+                      const res = await runAction(
+                        () => babaService.promoteReserve(pelada.id, r.id, leaving.id),
+                        `${playerLabel(r)} entrou no lugar de ${playerLabel(leaving)}`
+                      );
+                      if (res) setLeaving(null);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-white/[0.04] cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="w-5 text-center font-display font-bold text-sky-300">{i + 1}</span>
+                    <PlayerAvatar player={r} size={30} />
+                    <span className="flex-1 text-base font-semibold text-white truncate">{playerLabel(r)}</span>
+                    <span className="shrink-0 px-2.5 py-1.5 rounded-lg bg-lime-400 text-slate-950 text-xs font-bold">Entra</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button
+              disabled={busyAction}
+              onClick={async () => {
+                const res = await setFor(leaving.id, 'declined');
+                if (res) setLeaving(null);
+              }}
+              className="w-full py-3 rounded-xl border border-white/15 text-sm font-semibold text-slate-200 hover:bg-white/[0.06] cursor-pointer disabled:opacity-40"
+            >
+              Só tirar da lista (ninguém entra)
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {/* ADICIONAR JOGADORES (admin): pendentes e ausentes ficam recolhidos */}
       {canEdit && others.length > 0 && (

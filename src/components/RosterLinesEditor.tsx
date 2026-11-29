@@ -84,7 +84,9 @@ export const RosterLinesEditor: React.FC<{
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-slate-300">
-          Confira a lista: {items.length} {items.length === 1 ? 'pessoa' : 'pessoas'}
+          Confira a lista: {items.filter((it) => !it.reserve).length}{' '}
+          {items.filter((it) => !it.reserve).length === 1 ? 'pessoa' : 'pessoas'}
+          {items.some((it) => it.reserve) && ` + ${items.filter((it) => it.reserve).length} suplente(s)`}
           {rows.length !== items.length && <span className="text-slate-500"> ({rows.length} linhas)</span>}
         </span>
         {(empty > 0 || pending > 0) && (
@@ -133,6 +135,7 @@ export const RosterLinesEditor: React.FC<{
                       needsChoice ? 'text-amber-300' : item.isNew ? 'text-sky-300' : 'text-lime-400'
                     }`}
                   >
+                    {item.reserve && <span className="text-sky-300">suplente · </span>}
                     {isDup ? 'repetido' : st?.ambiguous ? 'quem é?' : item.isNew ? 'novo' : 'cadastrado'}
                   </span>
                 )}

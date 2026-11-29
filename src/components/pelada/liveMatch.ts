@@ -27,6 +27,11 @@ export interface LiveMatchState {
   elapsedMs: number;
   finished: boolean;
   endReason?: EndReason;
+  /** Gols e assistências marcados durante a partida (playerId -> quantidade) */
+  homeScorers?: Record<string, number>;
+  awayScorers?: Record<string, number>;
+  homeAssists?: Record<string, number>;
+  awayAssists?: Record<string, number>;
 }
 
 const key = (peladaId: string) => `fb3_live_match_${peladaId}`;

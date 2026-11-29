@@ -125,6 +125,8 @@ export interface Pelada {
   confirmedPlayerIds: string[];
   /** Jogadores que informaram que não vão. */
   declinedPlayerIds: string[];
+  /** Suplentes, em ordem: entram se alguém da lista principal faltar. */
+  reservePlayerIds?: string[];
   /** Jogadores escalados nas linhas (efetivamente participaram). */
   presentPlayerIds: string[];
   votingStatus: VotingStatus;

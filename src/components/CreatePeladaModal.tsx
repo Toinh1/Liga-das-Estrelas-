@@ -58,7 +58,7 @@ export const CreatePeladaModal: React.FC = () => {
 
   const resolvedRoster = snapshot && rosterText ? resolveRoster(rosterText, snapshot.players, rosterChoices) : null;
   const parsedItems = resolvedRoster?.items ?? [];
-  const listCount = parsedItems.length;
+  const listCount = parsedItems.filter((it) => !it.reserve).length;
 
   // Lista colada: 18 jogadores = 3 times, 24 = 4 times (a menos que o admin tenha escolhido na mão)
   useEffect(() => {
@@ -89,11 +89,17 @@ export const CreatePeladaModal: React.FC = () => {
       return;
     }
     const res = await runAction(async () => {
-      const confirmedIds = parsedItems.length
-        ? await babaService.ensurePlayersFromRoster(
-            parsedItems.map((it) => ({ name: it.name, position: it.position, matchedPlayerId: it.matchedPlayerId, skillLevel: it.skillLevel, forceNew: it.forceNew }))
-          )
-        : [];
+      const toInput = (it: (typeof parsedItems)[number]) => ({
+        name: it.name,
+        position: it.position,
+        matchedPlayerId: it.matchedPlayerId,
+        skillLevel: it.skillLevel,
+        forceNew: it.forceNew,
+      });
+      const main = parsedItems.filter((it) => !it.reserve);
+      const reserves = parsedItems.filter((it) => it.reserve);
+      const confirmedIds = main.length ? await babaService.ensurePlayersFromRoster(main.map(toInput)) : [];
+      const reserveIds = reserves.length ? await babaService.ensurePlayersFromRoster(reserves.map(toInput)) : [];
       return babaService.createPelada({
         title,
         date,
@@ -101,6 +107,7 @@ export const CreatePeladaModal: React.FC = () => {
         location,
         participatingLineIds: selectedLineIds,
         confirmedPlayerIds: confirmedIds,
+        reservePlayerIds: reserveIds,
       });
     }, 'Pelada criada! Os jogadores já podem confirmar presença');
 
@@ -188,7 +195,7 @@ export const CreatePeladaModal: React.FC = () => {
                 rows={6}
                 value={rosterText}
                 onChange={(e) => setRosterText(e.target.value)}
-                placeholder={'Cole 1 nome por linha:\n1. João\n2. Pedro (GK)'}
+                placeholder={'Cole 1 nome por linha:\n1. João\n2. Pedro (GK)\n\nSUPLENTES\nFelipe'}
                 className={`${inputClass} leading-relaxed`}
               />
               <RosterLinesEditor
@@ -199,7 +206,8 @@ export const CreatePeladaModal: React.FC = () => {
                 onChoicesChange={setRosterChoices}
               />
               <p className="text-[11px] text-slate-500">
-                {parsedItems.length} nome(s) serão marcados como confirmados
+                {listCount} nome(s) serão marcados como confirmados
+                {parsedItems.length > listCount && ` + ${parsedItems.length - listCount} suplente(s)`}
                 {parsedItems.some((p) => p.isNew) && ` (${parsedItems.filter((p) => p.isNew).length} novo(s) cadastro(s))`}.
               </p>
             </>
