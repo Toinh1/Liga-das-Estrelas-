@@ -155,7 +155,7 @@ export const RankingPage: React.FC = () => {
           {isAdmin && (
             <div
               className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border ${
-                editMode ? 'bg-yellow-400/[0.08] border-yellow-400/30' : 'bg-[#131613] border-white/[0.07]'
+                editMode ? 'bg-yellow-400/[0.08] border-yellow-400/30' : 'bg-surface shadow-card border-white/[0.07]'
               }`}
             >
               <span className="text-[11px] text-slate-300 leading-snug">
@@ -414,7 +414,7 @@ export const RankingPage: React.FC = () => {
                       ['Atletas', participants],
                       ['Títulos decididos', seasonPeladas.filter((p) => p.championLineId).length],
                     ].map(([label, value]) => (
-                      <div key={label} className="p-2.5 rounded-2xl bg-[#1B1F1B] border border-white/5">
+                      <div key={label} className="p-2.5 rounded-2xl bg-surface-2 border border-white/5">
                         <div className="font-display font-extrabold text-white text-lg">{value}</div>
                         <div className="text-[10px] text-slate-500">{label}</div>
                       </div>

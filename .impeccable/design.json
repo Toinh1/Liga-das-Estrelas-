@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T14:19:33.326Z",
+  "title": "Design System: FutebolB3 / Liga das Estrelas",
+  "extensions": {
+    "colorMeta": {
+      "app": {
+        "role": "neutral",
+        "displayName": "Fundo do App",
+        "canonical": "var(--c-app)",
+        "tonalRamp": [
+          "#0c0f0d",
+          "#101311",
+          "#151916",
+          "#1d221e",
+          "#dfe5e1",
+          "#e8ece9",
+          "#f2f4f3",
+          "#ffffff"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Cartão",
+        "canonical": "var(--c-surface)",
+        "tonalRamp": [
+          "#0c0f0d",
+          "#101311",
+          "#151916",
+          "#1d221e",
+          "#dfe5e1",
+          "#e8ece9",
+          "#f2f5f3",
+          "#ffffff"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Cartão Rebaixado",
+        "canonical": "var(--c-surface-2)"
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Trilho",
+        "canonical": "var(--c-surface-3)"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Tinta (texto principal; troca com o tema)",
+        "canonical": "var(--c-ink)",
+        "tonalRamp": [
+          "#111a15",
+          "#1a231d",
+          "#26302a",
+          "#3b463f",
+          "#56615a",
+          "#69736c",
+          "#78827b",
+          "#bcc4bf"
+        ]
+      },
+      "snow": {
+        "role": "neutral",
+        "displayName": "Branco de Verdade",
+        "canonical": "#ffffff"
+      },
+      "slate-400": {
+        "role": "neutral",
+        "displayName": "Texto Secundário",
+        "canonical": "var(--s-400)",
+        "tonalRamp": [
+          "#1a231d",
+          "#26302a",
+          "#3b463f",
+          "#56615a",
+          "#69736c",
+          "#78827b",
+          "#bcc4bf",
+          "#dfe5e1"
+        ]
+      },
+      "slate-950": {
+        "role": "neutral",
+        "displayName": "Contraste do Acento",
+        "canonical": "var(--s-950)"
+      },
+      "lime-400": {
+        "role": "primary",
+        "displayName": "Verde do Escudo",
+        "canonical": "var(--g-400)",
+        "tonalRamp": [
+          "#0f6a30",
+          "#145c2e",
+          "#157236",
+          "#147a38",
+          "#3fae22",
+          "#52cc33",
+          "#78db5a",
+          "#c4edb3"
+        ]
+      },
+      "lime-500": {
+        "role": "primary",
+        "displayName": "Verde Fundo",
+        "canonical": "var(--g-500)"
+      },
+      "lime-300": {
+        "role": "primary",
+        "displayName": "Verde Claro",
+        "canonical": "var(--g-300)"
+      },
+      "yellow-400": {
+        "role": "secondary",
+        "displayName": "Ouro do Troféu",
+        "canonical": "var(--y-400)",
+        "tonalRamp": [
+          "#5a4206",
+          "#6c4f08",
+          "#85630c",
+          "#a9790f",
+          "#d9a92a",
+          "#e9c357",
+          "#f3dfa6",
+          "#f7ecd0"
+        ]
+      },
+      "sky-400": {
+        "role": "tertiary",
+        "displayName": "Azul Ardósia",
+        "canonical": "var(--b-400)",
+        "tonalRamp": [
+          "#0d4250",
+          "#115468",
+          "#17687c",
+          "#1f7a8e",
+          "#62a8b5",
+          "#8ec3cc",
+          "#bcdbe0",
+          "#e1eef0"
+        ]
+      },
+      "rose-400": {
+        "role": "tertiary",
+        "displayName": "Vermelho-Tijolo",
+        "canonical": "var(--r-400)",
+        "tonalRamp": [
+          "#6c1b10",
+          "#8a2415",
+          "#a42f1d",
+          "#b93a26",
+          "#dc6f60",
+          "#e8978a",
+          "#f1c0b6",
+          "#f8e1dc"
+        ]
+      },
+      "orange-400": {
+        "role": "tertiary",
+        "displayName": "Bronze",
+        "canonical": "var(--o-400)",
+        "tonalRamp": [
+          "#87512a",
+          "#995c31",
+          "#a96f45",
+          "#c78b5e",
+          "#d9a57e"
+        ]
+      },
+      "level-1": {
+        "role": "content",
+        "displayName": "Nível 1 (melhor)",
+        "canonical": "#DCF08C",
+        "tonalRamp": [
+          "#185409",
+          "#2E8A17",
+          "#4CBF2C",
+          "#7FDD62",
+          "#B8DC3E",
+          "#DCF08C"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "36px (text-4xl): placar ao vivo, título da pelada e da cerimônia a partir de 640px."
+      },
+      "display-lg": {
+        "displayName": "Display Large",
+        "purpose": "30px (text-3xl): título da página a partir de 640px."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "28px: título da página no celular; contagem de confirmados."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "26px: nome da próxima pelada no cartão principal."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "24px (text-2xl): números de destaque, sempre tabulares."
+      },
+      "title-lg": {
+        "displayName": "Title Large",
+        "purpose": "20px (text-xl): nome da linha, placar na lista, pontos na tabela."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "18px (text-lg): cabeçalho de seção e de modal."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "16px (text-base): títulos internos; campos no celular."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "15px: título de linha de lista; botão de largura total."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "14px (text-sm): texto corrido, subtítulos."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "14px 700: rótulo de botão."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "13px: abas segmentadas a partir de 640px, título do líder, aviso."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "12px (text-xs): pílulas, passos, legendas, abas no celular."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "11px: rótulos da barra inferior, legendas pequenas."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "10px: metadado, contador de avisos, selo de nível."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "9px: só dentro de selos minúsculos."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "Barlow Condensed 800 em caixa alta: nome da pelada ao lado do escudo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgba(17, 26, 21, 0.05), 0 4px 14px rgba(17, 26, 21, 0.05)",
+        "purpose": "Todo cartão no claro. No escuro: 0 1px 0 rgba(255, 255, 255, 0.03). Token: var(--c-card-shadow)."
+      },
+      {
+        "name": "float",
+        "value": "0 -1px 0 rgba(17, 26, 21, 0.06), 0 -6px 20px rgba(17, 26, 21, 0.06)",
+        "purpose": "Barra inferior, projetada para cima. No escuro: 0 -1px 0 rgba(255, 255, 255, 0.06). Token: var(--c-float-shadow)."
+      },
+      {
+        "name": "fab",
+        "value": "0 10px 15px -3px rgba(63, 174, 34, 0.3), 0 0 0 4px var(--c-surface)",
+        "purpose": "Só o + verde central da barra inferior (shadow-lg tingido de lime-500 a 30% + anel da cor do cartão)."
+      },
+      {
+        "name": "overlay",
+        "value": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+        "purpose": "Modais, folha Mais, painel de avisos (shadow-2xl)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fade-in-up",
+        "value": "fadeInUp 0.22s cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Entrada de modais, folha Mais, avisos e toasts (sobe 6px). Desligada com prefers-reduced-motion."
+      },
+      {
+        "name": "state-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transição padrão de cor e fundo (classe transition do Tailwind)."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.98)",
+        "purpose": "Botão pressionado; 0.95 na barra inferior e no + central."
+      },
+      {
+        "name": "trophy-float",
+        "value": "floatTrophy 3s ease-in-out infinite",
+        "purpose": "Troféu flutuando 4px na cerimônia. Desligada com prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão Principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal de um bloco, em verde do escudo; largura total no cartão da próxima pelada.",
+      "html": "<button class=\"ds-btn-primary\">Sortear os times <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 14px; background: var(--g-400); color: var(--s-950); font-family: Barlow, system-ui, sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms; } .ds-btn-primary:hover { background: var(--g-500); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão Fantasma",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ação secundária: cartão com sombra leve e borda de tinta.",
+      "html": "<button class=\"ds-btn-ghost\">Editar</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 14px; background: var(--c-surface); border: 1px solid color-mix(in oklab, var(--c-ink) 10%, transparent); box-shadow: var(--c-card-shadow); color: var(--s-200); font-family: Barlow, system-ui, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-ghost:hover { background: var(--c-surface-2); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão de Conquista",
+      "kind": "button",
+      "refersTo": "button-trophy",
+      "description": "Ouro cheio só para resumo/cerimônia, revelar vencedores e desempate.",
+      "html": "<button class=\"ds-btn-trophy\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg> Ver resumo</button>",
+      "css": ".ds-btn-trophy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: none; border-radius: 14px; background: var(--y-400); color: var(--s-950); font-family: Barlow, system-ui, sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-trophy:hover { background: var(--y-300); } .ds-btn-trophy:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo de Texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo rebaixado em surface-2; foco com borda verde e halo.",
+      "html": "<input class=\"ds-input\" placeholder=\"Nome do jogador\" />",
+      "css": ".ds-input { width: 100%; padding: 12px 14px; border-radius: 14px; background: var(--c-surface-2); border: 1px solid color-mix(in oklab, var(--c-ink) 8%, transparent); color: var(--c-ink); caret-color: var(--g-400); font-family: Barlow, system-ui, sans-serif; font-size: 16px; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--s-500); } .ds-input:focus { outline: none; border-color: var(--g-400); box-shadow: 0 0 0 4px color-mix(in oklab, var(--g-400) 15%, transparent); }"
+    },
+    {
+      "name": "Pílula de Status",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Estado da pelada: tinta de 12–15% da cor do estado com texto no tom 300.",
+      "html": "<span class=\"ds-pill ds-pill-live\">Em jogo</span> <span class=\"ds-pill ds-pill-draw\">Sorteando</span> <span class=\"ds-pill ds-pill-ready\">Times prontos</span> <span class=\"ds-pill ds-pill-done\">Encerrada</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 9999px; font-family: Barlow, system-ui, sans-serif; font-size: 12px; font-weight: 600; } .ds-pill-live { background: color-mix(in oklab, var(--g-400) 12%, transparent); color: var(--g-300); } .ds-pill-draw { background: color-mix(in oklab, var(--y-400) 15%, transparent); color: var(--y-300); } .ds-pill-ready { background: color-mix(in oklab, var(--b-400) 12%, transparent); color: var(--b-300); } .ds-pill-done { background: color-mix(in oklab, var(--c-ink) 6%, transparent); color: var(--s-400); }"
+    },
+    {
+      "name": "Seletor Segmentado",
+      "kind": "nav",
+      "refersTo": "segmented-tabs",
+      "description": "Abas em trilho surface-3; ativa em cartão com sombra.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-tab is-on\" role=\"tab\" aria-selected=\"true\">Gols</button><button class=\"ds-seg-tab\" role=\"tab\">Assistências</button><button class=\"ds-seg-tab\" role=\"tab\">Vitórias</button></div>",
+      "css": ".ds-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--c-surface-3); border: 1px solid color-mix(in oklab, var(--c-ink) 4%, transparent); } .ds-seg-tab { padding: 8px 6px; border: none; border-radius: 10px; background: transparent; color: var(--s-400); font-family: Barlow, system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: color 150ms, background 150ms; } .ds-seg-tab:hover { color: var(--c-ink); } .ds-seg-tab.is-on { background: var(--c-surface); color: var(--c-ink); box-shadow: var(--c-card-shadow); } .ds-seg-tab:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Cartão da Próxima Pelada",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Assinatura da tela Início: título, data, contagem, barra de 4 passos e a ação verde.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-next-head\"><div><h3 class=\"ds-next-title\">Baba de Quarta</h3><p class=\"ds-next-meta\">Quarta, 02 dez · 20:00</p></div><div class=\"ds-next-count\"><p class=\"ds-next-num\">18<span>/20</span></p><p class=\"ds-next-meta\">confirmados</p></div></div><ol class=\"ds-steps\"><li class=\"done\"><i></i><b>Presença</b></li><li class=\"current\"><i></i><b>Times</b></li><li><i></i><b>Jogos</b></li><li><i></i><b>Encerrar</b></li></ol><button class=\"ds-next-cta\">Sortear os times <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></section>",
+      "css": ".ds-card { padding: 16px; border-radius: 16px; background: var(--c-surface); border: 1px solid color-mix(in oklab, var(--c-ink) 6%, transparent); box-shadow: var(--c-card-shadow); font-family: Barlow, system-ui, sans-serif; color: var(--c-ink); font-variant-numeric: tabular-nums; } .ds-next-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .ds-next-title { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; } .ds-next-meta { margin: 4px 0 0; font-size: 12px; color: var(--s-400); } .ds-next-count { text-align: right; } .ds-next-num { margin: 0; font-size: 28px; font-weight: 800; line-height: 1; } .ds-next-num span { font-size: 18px; color: var(--s-600); } .ds-steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .ds-steps i { display: block; height: 6px; border-radius: 9999px; background: color-mix(in oklab, var(--c-ink) 8%, transparent); } .ds-steps b { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--s-500); } .ds-steps .done i { background: var(--g-400); } .ds-steps .done b { color: var(--g-400); } .ds-steps .current i { background: color-mix(in oklab, var(--g-400) 35%, transparent); } .ds-steps .current b { color: var(--c-ink); } .ds-next-cta { margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 16px; border: none; border-radius: 14px; background: var(--g-400); color: var(--s-950); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 150ms, transform 150ms; } .ds-next-cta:hover { background: var(--g-500); } .ds-next-cta:active { transform: scale(0.99); } .ds-next-cta:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Linha de Pelada",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Linha de lista no estilo tabela de jogos, com quadrado de data e pílula de status.",
+      "html": "<ul class=\"ds-list\"><li><button class=\"ds-row\"><span class=\"ds-date\"><b>02</b><small>DEZ</small></span><span class=\"ds-row-main\"><span class=\"ds-row-title\">Baba de Quarta</span><span class=\"ds-row-meta\">20:00 · 18 confirmados</span></span><span class=\"ds-pill-o\">Confirmando</span><svg class=\"ds-chev\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button class=\"ds-row\"><span class=\"ds-date\"><b>25</b><small>NOV</small></span><span class=\"ds-row-main\"><span class=\"ds-row-title\">Baba de Quarta</span><span class=\"ds-row-meta\">20:00 · 20 atletas · 9 jogos</span></span><span class=\"ds-pill-d\">Encerrada</span><svg class=\"ds-chev\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ul>",
+      "css": ".ds-list { list-style: none; margin: 0; padding: 0; overflow: hidden; border-radius: 16px; background: var(--c-surface); border: 1px solid color-mix(in oklab, var(--c-ink) 6%, transparent); box-shadow: var(--c-card-shadow); font-family: Barlow, system-ui, sans-serif; } .ds-list li + li { border-top: 1px solid color-mix(in oklab, var(--c-ink) 6%, transparent); } .ds-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: none; background: transparent; text-align: left; cursor: pointer; transition: background 150ms; color: var(--c-ink); font-family: inherit; } .ds-row:hover { background: color-mix(in oklab, var(--c-ink) 3%, transparent); } .ds-row:focus-visible { outline: 2px solid var(--g-400); outline-offset: -2px; } .ds-date { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: var(--c-surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; } .ds-date b { font-size: 16px; font-weight: 800; } .ds-date small { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--s-500); } .ds-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ds-row-title { font-size: 15px; font-weight: 600; } .ds-row-meta { margin-top: 2px; font-size: 12px; color: var(--s-400); } .ds-pill-o, .ds-pill-d { padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; flex-shrink: 0; } .ds-pill-o { background: color-mix(in oklab, var(--o-400) 15%, transparent); color: var(--o-300); } .ds-pill-d { background: color-mix(in oklab, var(--c-ink) 6%, transparent); color: var(--s-400); } .ds-chev { color: var(--s-600); flex-shrink: 0; }"
+    },
+    {
+      "name": "Barra Inferior",
+      "kind": "nav",
+      "refersTo": "nav-bottom",
+      "description": "Navegação do celular: quatro destinos e o + verde central elevado.",
+      "html": "<nav class=\"ds-tabbar\"><button class=\"ds-tab is-on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg><span>Início</span></button><button class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\"/><line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\"/><line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\"/><line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\"/><polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\"/><line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\"/><line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\"/><line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\"/></svg><span>Pelada</span></button><div class=\"ds-tab-center\"><button class=\"ds-fab\" aria-label=\"Nova pelada\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button><span>Nova pelada</span></div><button class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg><span>Ranking</span></button><button class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/></svg><span>Mais</span></button></nav>",
+      "css": ".ds-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 6px 8px; margin-top: 24px; background: var(--c-surface); border-top: 1px solid color-mix(in oklab, var(--c-ink) 6%, transparent); box-shadow: var(--c-float-shadow); font-family: Barlow, system-ui, sans-serif; } .ds-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; border: none; background: transparent; color: var(--s-500); cursor: pointer; transition: color 150ms, transform 150ms; } .ds-tab span, .ds-tab-center span { margin-top: 4px; font-size: 11px; font-weight: 600; } .ds-tab:hover { color: var(--s-300); } .ds-tab.is-on { color: var(--g-400); } .ds-tab:active { transform: scale(0.95); } .ds-tab:focus-visible, .ds-fab:focus-visible { outline: 2px solid var(--g-400); outline-offset: 2px; } .ds-tab-center { display: flex; flex-direction: column; align-items: center; color: var(--g-400); } .ds-fab { margin-top: -20px; width: 56px; height: 56px; border: none; border-radius: 9999px; background: var(--g-400); color: var(--s-950); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px var(--c-surface), 0 10px 15px -3px color-mix(in oklab, var(--g-500) 30%, transparent); cursor: pointer; transition: transform 150ms; } .ds-fab:active { transform: scale(0.95); }"
+    },
+    {
+      "name": "Escudo e Nome",
+      "kind": "custom",
+      "refersTo": "brand-shield",
+      "description": "Escudo recortado com fundo transparente (shield-256.png / shield-512.png), sem placa; nome em duas partes, a segunda em verde.",
+      "html": "<div class=\"ds-brand\"><svg class=\"ds-shield\" width=\"34\" height=\"34\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/></svg><span class=\"ds-wordmark\"><span class=\"ds-wm-a\">Futebol</span><span class=\"ds-wm-b\">B3</span></span></div>",
+      "css": ".ds-brand { display: flex; align-items: center; gap: 8px; } .ds-shield { flex-shrink: 0; color: var(--g-400); } .ds-wordmark { font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; } .ds-wm-a { color: var(--c-ink); } .ds-wm-b { color: var(--g-400); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Súmula de Bolso",
+    "overview": "O app fala a língua dos apps de esporte que a turma já usa (SofaScore, OneFootball, Cartola) com o acabamento de Nubank e iFood: fundo cinza-esverdeado claríssimo, cartões brancos de cantos generosos com sombra quase imperceptível, texto quase preto com um fio de verde, e o verde do escudo como a única cor que pede toque. É uma súmula que cabe no bolso: placar, lista, tabela e próximo passo, lidos em um segundo na beira do campo, à noite, com uma mão ocupada.\n\nA densidade é de app de resultados: listas agrupadas dentro de um só cartão com divisórias finas, números grandes em Barlow pesado e tabular, rótulos curtos em caixa normal. Cada tela abre pela ação do momento (a próxima pelada e o passo atual) e só depois desce para histórico, números e líderes. O modo claro é o padrão; o escuro é o mesmo sistema com cartões grafite, ativado pelo celular (`prefers-color-scheme`) ou pela escolha no app: o seletor de tema (Automático, Claro, Escuro) grava `data-theme` no `<html>` e salva em `localStorage` como `fb3_theme`; o `index.html` aplica a escolha antes de desenhar a página.\n\nO mesmo código veste duas peladas (FutebolB3 e Liga das Estrelas, em `src/brand/brands.ts`): o que muda é só o escudo e o nome em duas partes; cores, tipografia e componentes são os mesmos. O visual antigo, painel escuro fixo com verde neon, foi recusado como padrão.",
+    "keyCharacteristics": [
+      "Claro por padrão, escuro equivalente; nenhuma tela tem tema próprio, exceto trechos sempre escuros (foto em tela cheia, cerimônia) via `.theme-dark`.",
+      "Um verde de ação; ouro, azul acinzentado, vermelho-tijolo e bronze só como estado ou posição.",
+      "Cartões brancos arredondados (16px) sobre fundo cinza-esverdeado, divisórias em vez de cartões repetidos.",
+      "Barlow em caixa normal, títulos em peso 800, números sempre tabulares.",
+      "Alvos de toque grandes, barra inferior com o + verde redondo no centro."
+    ],
+    "rules": [
+      {
+        "name": "The Ink Is White Rule",
+        "body": "Neste código a cor `white` do Tailwind é a tinta do texto principal e troca com o tema (quase preta no claro, quase branca no escuro); `snow` é o branco de verdade. Toda borda e tinta neutra usa a tinta com alfa (`border-white/[0.06]`, `bg-white/[0.06]`), por isso vira cinza-escuro translúcido no claro e cinza-claro translúcido no escuro sem nenhuma classe extra. A escala `slate` é invertida no modo claro: `slate-100` é o mais forte e `slate-950` é o contraste do fundo (branco no claro). Nunca use `text-white` querendo branco; use `text-snow`.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Green Rule",
+        "body": "O verde do escudo é a única cor de ação. Cheio (`bg-lime-400 text-slate-950`) para a ação principal de um bloco; como texto para links; como tinta de 12–15% para estado ativo. Só duas exceções viram botão cheio: o ouro em ações de conquista (ver resumo/cerimônia, encerrar e revelar vencedores da votação, jogo de desempate) e o vermelho na confirmação de exclusão, ambos com o mesmo formato do botão verde.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shirt Colors Are Content Rule",
+        "body": "As cores das linhas (camisas: Azul, Branca, Laranja, Amarela, Verde, Vermelha, Roxa...) ficam gravadas em cada linha como `colorHex`/`textColorHex` e são conteúdo, não tema: aplicadas por `style`, nunca mapeadas para tokens, nunca clareadas ou escurecidas pelo modo. Sempre com um contorno de tinta (`border-white/20`) para a camisa branca aparecer no cartão branco e a preta no grafite.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold Is Earned Rule",
+        "body": "Ouro só aparece onde houve conquista ou posição: 1º lugar, troféu, craque, cerimônia de encerramento. O brilho dourado radial (`.gold-ceremony-bg`) é exclusivo da cerimônia.",
+        "section": "colors"
+      },
+      {
+        "name": "The Closed Ramp Rule",
+        "body": "Todo texto usa um dos passos da hierarquia acima. Um tamanho novo só entra se for registrado aqui primeiro.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "O `body` inteiro usa `font-variant-numeric: tabular-nums`: placares, tabelas, contagens e rankings alinham em coluna. Não desligue em lugar nenhum.",
+        "section": "typography"
+      },
+      {
+        "name": "The Normal Case Rule",
+        "body": "Títulos, rótulos e botões em caixa normal. A caixa alta é só do nome da marca, das abreviações de data (QUA, DEZ) e de siglas de coluna de tabela (PTS), sem tracking largo.",
+        "section": "typography"
+      },
+      {
+        "name": "The 16px Field Rule",
+        "body": "Campos de texto usam 16px no celular (evita o zoom do iPhone) e 14px a partir de 640px.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Strip Rule",
+        "body": "Grupos de números vão numa faixa só, um cartão com divisórias verticais; nunca uma grade de cartões iguais com número grande e rótulo.",
+        "section": "layout"
+      },
+      {
+        "name": "The Next Step First Rule",
+        "body": "Toda tela que conduz a pelada abre pela próxima ação, com o botão verde ao alcance do polegar.",
+        "section": "layout"
+      },
+      {
+        "name": "The Soft Lift Rule",
+        "body": "Cartões ficam no lugar; a sombra é ambiente, nunca estrutural, e não cresce no hover. O hover de linha e de cartão clicável troca o fundo (`surface-2` ou tinta a 3%) e, no cartão de sessão, a borda vai a verde a 30%.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** escrever texto principal com `text-white` e branco de verdade com `text-snow`; bordas e tintas neutras como tinta com alfa (`border-white/[0.06]`, `bg-white/[0.06]`).",
+      "**Do** usar o verde do escudo cheio para uma ação principal por bloco, com texto `slate-950`.",
+      "**Do** aplicar a cor das linhas sempre por `style={{ backgroundColor: line.colorHex }}` com contorno `border-white/20`.",
+      "**Do** usar pílulas de status com tinta de 12–15% da cor do estado e texto no tom 300.",
+      "**Do** agrupar listas em um só cartão de 16px com divisórias, e números em uma faixa dividida.",
+      "**Do** manter alvos de toque de pelo menos 40px e o + central de 56px.",
+      "**Do** alterar os dois blocos escuros de `src/index.css` juntos (`:root:not([data-theme='light'])` dentro do `@media` e `:root[data-theme='dark'], .theme-dark`): eles precisam ter os mesmos valores.",
+      "**Do** usar ícones `lucide-react` em 16–22px.",
+      "**Do** respeitar `prefers-reduced-motion`: a entrada `fadeInUp` (0.22s) e o troféu flutuante param."
+    ],
+    "donts": [
+      "**Don't** usar `text-white` esperando branco: no modo claro ele é quase preto.",
+      "**Don't** criar tokens, classes ou variações de tema para as cores das camisas; elas não mudam com o modo.",
+      "**Don't** voltar ao painel escuro fixo com verde neon como visual padrão.",
+      "**Don't** usar azul ou bronze como botão cheio, nem ouro ou vermelho fora das exceções da One Green Rule (conquista e exclusão); fora disso são estados e posições.",
+      "**Don't** usar o brilho dourado radial fora da cerimônia de encerramento.",
+      "**Don't** pôr o escudo dentro de placa, moldura ou círculo, nem usar a arte antiga com fundo preto (`logo-256.png`) na interface; use o recorte transparente `shield-*.png`.",
+      "**Don't** pôr títulos ou rótulos em caixa alta com tracking largo, nem rótulo pequeno acima do título; só o nome da marca, abreviações de data e siglas de tabela vão em caixa alta.",
+      "**Don't** usar emoji como ícone; a única exceção é a luva 🧤 do goleiro (`GkTag`), pedida pelo usuário.",
+      "**Don't** fazer grade de cartões idênticos com número grande e rótulo pequeno."
+    ]
+  }
+}

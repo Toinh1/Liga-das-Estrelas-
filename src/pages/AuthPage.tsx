@@ -48,7 +48,7 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D0B] text-slate-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-app text-slate-100 flex items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-6 animate-fade-in">
         {/* Logo */}
         <div className="text-center space-y-2">
@@ -58,7 +58,7 @@ export const AuthPage: React.FC = () => {
         </div>
 
         {/* Alternador Entrar / Criar Conta */}
-        <div className="grid grid-cols-2 gap-1 p-1.5 rounded-2xl bg-[#131613] border border-white/[0.08]">
+        <div className="grid grid-cols-2 gap-1 p-1.5 rounded-2xl bg-surface shadow-card border border-white/[0.08]">
           <button
             type="button"
             onClick={() => setMode('login')}
@@ -84,7 +84,7 @@ export const AuthPage: React.FC = () => {
         {/* Formulário Limpo */}
         <form
           onSubmit={handleSubmit}
-          className="p-6 rounded-3xl bg-[#131613] border border-white/[0.08] space-y-4 shadow-2xl"
+          className="p-6 rounded-3xl bg-surface shadow-card border border-white/[0.08] space-y-4 shadow-2xl"
         >
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs text-center animate-fade-in">
@@ -107,7 +107,7 @@ export const AuthPage: React.FC = () => {
                   placeholder="Seu nome"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
                 />
               </div>
 
@@ -119,7 +119,7 @@ export const AuthPage: React.FC = () => {
                     placeholder="Opcional"
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
                   />
                 </div>
                 <div>
@@ -127,7 +127,7 @@ export const AuthPage: React.FC = () => {
                   <select
                     value={position}
                     onChange={(e) => setPosition(e.target.value as PlayerPosition)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-white/10 text-sm text-white"
                   >
                     <option value="Goleiro">Goleiro</option>
                     <option value="Defensor">Defensor</option>
@@ -147,7 +147,7 @@ export const AuthPage: React.FC = () => {
               placeholder="seu@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
             />
           </div>
 
@@ -160,7 +160,7 @@ export const AuthPage: React.FC = () => {
               placeholder="••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
             />
             {mode === 'login' && (
               <button

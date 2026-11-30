@@ -137,7 +137,7 @@ export const PlayersPage: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nome ou apelido"
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131613] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
+            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface shadow-card border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400"
           />
         </div>
         <ChipGroup
@@ -196,7 +196,7 @@ export const PlayersPage: React.FC = () => {
                   <span
                     aria-hidden
                     className={`w-5 h-5 shrink-0 rounded-md border flex items-center justify-center ${
-                      lock ? 'border-white/10 opacity-40' : isSelected ? 'bg-rose-500 border-rose-500 text-white' : 'border-white/30'
+                      lock ? 'border-white/10 opacity-40' : isSelected ? 'bg-rose-500 border-rose-500 text-snow' : 'border-white/30'
                     }`}
                   >
                     {isSelected && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
@@ -246,7 +246,7 @@ export const PlayersPage: React.FC = () => {
 
       {selecting && isAdmin && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-[#0E110E]/95 border border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
             <button
               onClick={exitSelecting}
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-white/15 text-slate-200 hover:bg-white/[0.06] text-sm font-semibold cursor-pointer"
@@ -256,7 +256,7 @@ export const PlayersPage: React.FC = () => {
             <button
               onClick={deleteSelected}
               disabled={busyAction || selected.size === 0}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-rose-500 hover:bg-rose-400 text-snow text-sm font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Trash2 className="w-4 h-4" />
               {selected.size === 0 ? 'Selecione jogadores' : `Excluir ${selected.size} ${selected.size === 1 ? 'jogador' : 'jogadores'}`}

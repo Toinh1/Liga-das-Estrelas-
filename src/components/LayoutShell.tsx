@@ -8,6 +8,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
+  Sun,
+  SunMoon,
   Plus,
   PlusCircle,
   Sparkles,
@@ -23,6 +26,34 @@ import { BrandLogo, BrandWordmark } from './ui';
 import { HELP_SEEN_KEY, HelpModal } from './HelpModal';
 import { babaService } from '../services/babaService';
 import type { AppSection } from '../types/domain';
+import { THEME_LABEL, useThemePref, type ThemePref } from '../utils/theme';
+
+const THEME_ICON = { auto: SunMoon, light: Sun, dark: Moon } as const;
+
+/** Escolha do tema: Automático (segue o celular), Claro ou Escuro. */
+const ThemeSwitch: React.FC<{ value: ThemePref; onChange: (p: ThemePref) => void }> = ({ value, onChange }) => (
+  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-3" role="radiogroup" aria-label="Tema do app">
+    {(['auto', 'light', 'dark'] as const).map((t) => {
+      const Icon = THEME_ICON[t];
+      const on = value === t;
+      return (
+        <button
+          key={t}
+          type="button"
+          role="radio"
+          aria-checked={on}
+          onClick={() => onChange(t)}
+          className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            on ? 'bg-surface text-white shadow-card' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Icon className="w-4 h-4" />
+          {THEME_LABEL[t]}
+        </button>
+      );
+    })}
+  </div>
+);
 
 interface NavItem {
   id: AppSection;
@@ -64,12 +95,20 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     logout,
     toasts,
     dismissToast,
+    pushToast,
     runAction,
     activePelada,
   } = useBaba();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [themePref, setThemePref] = useThemePref();
+  const ThemeIcon = THEME_ICON[themePref];
+  const cycleTheme = () => {
+    const next: ThemePref = themePref === 'auto' ? 'light' : themePref === 'light' ? 'dark' : 'auto';
+    setThemePref(next);
+    pushToast(`Tema: ${THEME_LABEL[next]}`, next === 'auto' ? 'Segue o modo do celular' : undefined);
+  };
   const [helpOpen, setHelpOpen] = useState(() => {
     try {
       return !localStorage.getItem(HELP_SEEN_KEY);
@@ -114,9 +153,9 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
   const moreActive = moreItems.some((i) => i.id === activeSection);
 
   return (
-    <div className="min-h-screen bg-[#0B0D0B] text-slate-100 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-app text-slate-100 flex flex-col lg:flex-row">
       {/* MENU LATERAL (DESKTOP) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-[#0E110E] border-r border-white/[0.07] z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-surface border-r border-white/[0.07] z-30">
         <div className="px-5 py-5 border-b border-white/[0.07]">
           <button onClick={() => go('dashboard')} className="text-left cursor-pointer">
             <Logo />
@@ -127,7 +166,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
           <div className="px-4 pt-4">
             <button
               onClick={() => setOpenCreatePeladaModal(true)}
-              className="w-full py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-500 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" /> Nova pelada
             </button>
@@ -144,7 +183,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 onClick={() => go(item.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  active ? 'bg-lime-400/15 text-lime-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                  active ? 'bg-lime-400/12 text-lime-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -156,6 +195,10 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
             );
           })}
         </nav>
+
+        <div className="px-4 pb-3">
+          <ThemeSwitch value={themePref} onChange={setThemePref} />
+        </div>
 
         <div className="p-4 border-t border-white/[0.07] flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -170,7 +213,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
       {/* CONTEÚDO */}
       <div className="flex-1 lg:pl-60 flex flex-col min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
-        <header className="sticky top-0 z-20 bg-[#0B0D0B]/90 backdrop-blur-md border-b border-white/[0.06] px-3.5 sm:px-6 py-2.5 sm:py-3 pt-[calc(0.625rem+env(safe-area-inset-top,0px))]">
+        <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur-md border-b border-white/[0.07] px-4 sm:px-6 py-2.5 sm:py-3 pt-[calc(0.625rem+env(safe-area-inset-top,0px))]">
           <div className="max-w-5xl mx-auto flex items-center justify-between">
             <button onClick={() => go('dashboard')} className="lg:hidden cursor-pointer">
               <Logo compact />
@@ -181,28 +224,36 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
             <div className="relative flex items-center gap-2">
               <button
+                onClick={cycleTheme}
+                aria-label={`Tema: ${THEME_LABEL[themePref]}. Tocar para trocar`}
+                title={`Tema: ${THEME_LABEL[themePref]}`}
+                className="w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-2 text-slate-300 hover:text-white transition cursor-pointer"
+              >
+                <ThemeIcon className="w-5 h-5" />
+              </button>
+              <button
                 onClick={() => setHelpOpen(true)}
                 aria-label="Como funciona"
                 title="Como funciona"
-                className="p-2 rounded-xl bg-[#191D19] border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+                className="w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-2 text-slate-300 hover:text-white transition cursor-pointer"
               >
-                <HelpCircle className="w-4 h-4" />
+                <HelpCircle className="w-5 h-5" />
               </button>
               <button
                 onClick={handleOpenNotifs}
                 aria-label={`Avisos${unreadCount ? ` (${unreadCount} novos)` : ''}`}
-                className="relative p-2 rounded-xl bg-[#191D19] border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+                className="relative w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-2 text-slate-300 hover:text-white transition cursor-pointer"
               >
-                <Bell className="w-4 h-4" />
+                <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-lime-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-snow text-[10px] font-extrabold flex items-center justify-center ring-2 ring-surface">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-[#191D19] border border-white/15 shadow-2xl overflow-hidden z-50 animate-fade-in">
+                <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-surface border border-white/[0.08] shadow-2xl overflow-hidden z-50 animate-fade-in">
                   <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
                     <span className="text-xs font-bold text-white">Avisos</span>
                     <div className="flex items-center gap-2">
@@ -240,12 +291,12 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
           </div>
         </header>
 
-        <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5">{children}</main>
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">{children}</main>
       </div>
 
       {/* BARRA INFERIOR (CELULAR) */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0E110E] border-t border-white/10 px-2 pt-1 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md shadow-float border-t border-white/[0.06] px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))]"
         aria-label="Navegação"
       >
         <div className="grid grid-cols-5 items-end max-w-md mx-auto">
@@ -261,11 +312,11 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                       else go('hoje');
                     }}
                     aria-label={isAdmin ? 'Nova pelada' : 'Pelada atual'}
-                    className="-mt-4 w-12 h-12 rounded-xl bg-lime-400 text-slate-950 flex items-center justify-center ring-4 ring-[#0E110E] shadow-[0_6px_14px_-4px_rgba(0,0,0,0.6)] active:scale-95 transition cursor-pointer"
+                    className="-mt-5 w-14 h-14 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center ring-4 ring-surface shadow-lg shadow-lime-500/30 active:scale-95 transition cursor-pointer"
                   >
                     <CenterIcon className="w-6 h-6" strokeWidth={2.4} />
                   </button>
-                  <span className="text-[10px] font-semibold mt-1 text-lime-400">
+                  <span className="text-[11px] font-semibold mt-1 text-lime-400">
                     {isAdmin ? 'Nova pelada' : 'Jogar'}
                   </span>
                 </div>
@@ -281,8 +332,8 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                   }`}
                   aria-expanded={moreOpen}
                 >
-                  <Menu className="w-5 h-5" />
-                  <span className="text-[10px] font-bold mt-1">Mais</span>
+                  <Menu className="w-[22px] h-[22px]" />
+                  <span className="text-[11px] font-semibold mt-1">Mais</span>
                   {votingIsOpen && <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-lime-400" />}
                 </button>
               );
@@ -299,8 +350,8 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                   active ? 'text-lime-400' : 'text-slate-500 hover:text-slate-300'
                 }`}
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span className="text-[10px] font-bold mt-1 tracking-tight">{item.label}</span>
+                <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={active ? 2.4 : 2} />
+                <span className="text-[11px] font-semibold mt-1">{item.label}</span>
                 {badgeFor(slot) && <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-lime-400 animate-ping" />}
               </button>
             );
@@ -309,11 +360,15 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
       </nav>
 
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-[25] bg-black/60" onClick={() => setMoreOpen(false)}>
+        <div className="lg:hidden fixed inset-0 z-[25] bg-black/40" onClick={() => setMoreOpen(false)}>
           <div
-            className="absolute bottom-[calc(4.2rem+env(safe-area-inset-bottom,0px))] inset-x-3 rounded-3xl bg-[#141714] border border-white/10 p-3 grid grid-cols-2 gap-2 animate-fade-in"
+            className="absolute bottom-[calc(4.2rem+env(safe-area-inset-bottom,0px))] inset-x-3 rounded-3xl bg-surface shadow-2xl border border-white/[0.06] p-3 grid grid-cols-2 gap-2 animate-fade-in"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="col-span-2 order-last pt-1">
+              <div className="px-1 pb-1.5 text-xs font-semibold text-slate-400">Tema do app</div>
+              <ThemeSwitch value={themePref} onChange={setThemePref} />
+            </div>
             {moreItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -321,13 +376,13 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                   key={item.id}
                   onClick={() => go(item.id)}
                   className={`flex items-start gap-2.5 px-3.5 py-3 rounded-2xl text-left cursor-pointer ${
-                    activeSection === item.id ? 'bg-lime-400/15 text-lime-400' : 'bg-white/[0.04] text-slate-200'
+                    activeSection === item.id ? 'bg-lime-400/12 text-lime-400' : 'bg-surface-2 text-slate-200'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0 mt-0.5" />
                   <span className="min-w-0">
                     <span className="block text-sm font-bold leading-tight">{item.label}</span>
-                    <span className="block text-[10px] text-slate-500 leading-tight mt-0.5">{item.desc}</span>
+                    <span className="block text-[11px] text-slate-500 leading-tight mt-0.5">{item.desc}</span>
                   </span>
                 </button>
               );
@@ -344,7 +399,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
           <div
             key={t.id}
             className={`pointer-events-auto p-3 rounded-xl border shadow-xl backdrop-blur-md flex items-start gap-2.5 animate-fade-in ${
-              t.variant === 'error' ? 'bg-rose-950/95 border-rose-500/40 text-rose-100' : 'bg-[#151A10]/95 border-lime-400/40 text-slate-100'
+              t.variant === 'error' ? 'bg-rose-950 border-rose-500/40 text-rose-100' : 'bg-surface border-white/[0.08] text-slate-100'
             }`}
           >
             {t.variant === 'info' ? (
@@ -353,8 +408,8 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
               <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${t.variant === 'error' ? 'text-rose-400' : 'text-lime-400'}`} />
             )}
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-bold">{t.title}</div>
-              {t.message && <div className="text-[11px] opacity-80 mt-0.5">{t.message}</div>}
+              <div className="text-sm font-bold">{t.title}</div>
+              {t.message && <div className="text-xs opacity-80 mt-0.5">{t.message}</div>}
             </div>
             <button onClick={() => dismissToast(t.id)} className="text-slate-400 cursor-pointer" aria-label="Fechar">
               <X className="w-3.5 h-3.5" />

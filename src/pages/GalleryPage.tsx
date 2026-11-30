@@ -24,7 +24,7 @@ const TagPicker: React.FC<{ players: Player[]; value: string[]; onChange: (ids: 
           type="button"
           onClick={() => onChange(on ? value.filter((id) => id !== p.id) : [...value, p.id])}
           className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-            on ? 'bg-lime-400/15 border-lime-400/50 text-lime-300' : 'bg-[#1B1F1B] border-white/10 text-slate-300'
+            on ? 'bg-lime-400/15 border-lime-400/50 text-lime-300' : 'bg-surface-2 border-white/10 text-slate-300'
           }`}
         >
           <PlayerAvatar player={p} size={18} />
@@ -172,7 +172,7 @@ export const GalleryPage: React.FC = () => {
           <select
             value={album}
             onChange={(e) => setAlbum(e.target.value)}
-            className="sm:ml-auto px-3 py-2 rounded-xl bg-[#131613] border border-white/10 text-xs font-bold text-white cursor-pointer"
+            className="sm:ml-auto px-3 py-2 rounded-xl bg-surface shadow-card border border-white/10 text-xs font-bold text-white cursor-pointer"
             aria-label="Filtrar por pelada"
           >
             <option value="ALL">Todas as peladas</option>
@@ -191,7 +191,7 @@ export const GalleryPage: React.FC = () => {
         groups.map((g) => (
           <section key={g.pelada?.id ?? g.items[0].photo.id} className="space-y-2.5">
             <div className="flex items-baseline justify-between px-1">
-              <h2 className="text-base font-bold uppercase tracking-wide text-white">{g.pelada?.title ?? 'Pelada'}</h2>
+              <h2 className="font-display text-lg text-white leading-none">{g.pelada?.title ?? 'Pelada'}</h2>
               <span className="text-[11px] text-slate-500">{g.pelada ? formatDateBR(g.pelada.date) : ''}</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -199,14 +199,14 @@ export const GalleryPage: React.FC = () => {
                 <button
                   key={ph.id}
                   onClick={() => setLightbox(index)}
-                  className="relative group aspect-square rounded-2xl overflow-hidden bg-[#1B1F1B] border border-white/[0.06] cursor-pointer"
+                  className="relative group aspect-square rounded-2xl overflow-hidden bg-surface-2 border border-white/[0.06] cursor-pointer"
                 >
                   <img src={ph.url} alt={ph.caption} loading="lazy" className="w-full h-full object-cover transition duration-300 group-hover:scale-105" />
                   {ph.isOfficial && (
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-lime-400 text-slate-950 text-[10px] font-bold uppercase tracking-wide">Oficial</span>
                   )}
                   {(ph.taggedPlayerIds?.length ?? 0) > 0 && (
-                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/60 text-[10px] text-white">
+                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/60 text-[10px] text-snow">
                       <Tag className="w-3 h-3" /> {ph.taggedPlayerIds!.length}
                     </span>
                   )}
@@ -232,7 +232,7 @@ export const GalleryPage: React.FC = () => {
                 </option>
               ))}
             </select>
-            <label className="block w-full p-4 rounded-2xl border-2 border-dashed border-white/15 hover:border-lime-400/50 bg-[#1B1F1B] text-center cursor-pointer transition">
+            <label className="block w-full p-4 rounded-2xl border-2 border-dashed border-white/15 hover:border-lime-400/50 bg-surface-2 text-center cursor-pointer transition">
               {preview ? (
                 <img src={preview} alt="Prévia" className="max-h-56 mx-auto rounded-xl object-contain" />
               ) : (
@@ -265,7 +265,7 @@ export const GalleryPage: React.FC = () => {
 
       {/* TELA CHEIA */}
       {active && lightbox !== null && (
-        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col p-3 sm:p-6 animate-fade-in" role="dialog" aria-modal="true">
+        <div className="theme-dark fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col p-3 sm:p-6 animate-fade-in" role="dialog" aria-modal="true">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-400 truncate">
               {peladaMap.get(active.peladaId)?.title || 'Pelada'} • {active.date.split('-').reverse().join('/')}

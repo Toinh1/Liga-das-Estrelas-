@@ -1,82 +1,247 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Identidade FutebolB3 — "clube à noite"
-   Preto de gramado à noite, verde do escudo (sem brilho neon),
-   dourado só para troféus. Títulos em Barlow Condensed, como
-   placar de estádio; texto em Barlow. Cantos firmes, sem pílulas.
+   Visual do app: o padrão dos apps de esporte, bem acabado.
+   Segue o modo do celular: claro (fundo cinza-claro, cartões
+   brancos) ou escuro (fundo grafite, cartões grafite).
+
+   Todas as cores do Tailwind usadas no app apontam para variáveis
+   que trocam sozinhas entre claro e escuro. "white" é a cor do
+   texto principal (quase preto no claro, branco no escuro); use
+   "snow" quando precisar de branco de verdade (texto sobre foto).
    ============================================================ */
-@theme {
+@theme inline {
   --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', sans-serif;
+  --font-display: 'Barlow', system-ui, sans-serif;
   --font-brand: 'Barlow Condensed', 'Barlow', sans-serif;
 
-  /* Verde do escudo, um pouco menos saturado para não "brilhar" */
-  --color-lime-200: #c4edb3;
-  --color-lime-300: #78db5a;
-  --color-lime-400: #52cc33;
-  --color-lime-500: #3fae22;
-  --color-yellow-200: #f3dfa6;
-  --color-yellow-300: #e9c357;
-  --color-yellow-400: #d9a92a;
-  --color-yellow-500: #b88a1c;
+  /* Superfícies */
+  --color-app: var(--c-app);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-snow: #ffffff;
+  --shadow-card: var(--c-card-shadow);
+  --shadow-float: var(--c-float-shadow);
 
-  /* ------------------------------------------------------------
-     Paleta de apoio: as cores de destaque seguem o mesmo tom do app
-     (um pouco apagadas, puxadas para o quente), para nada "gritar".
-     verde (lime)   = ação principal, vitória, confirmado
-     dourado        = troféu, 1º lugar, atenção (amber = dourado)
-     azul (sky)     = informação, assistência, suplente
-     vermelho (rose)= excluir, erro, derrota
-     bronze (orange)= 3º lugar
-     ------------------------------------------------------------ */
-  --color-amber-100: #f7ecd0;
-  --color-amber-200: #f3dfa6;
-  --color-amber-300: #e9c357;
-  --color-amber-400: #d9a92a;
-  --color-amber-500: #b88a1c;
+  /* Texto principal (antes: branco fixo) */
+  --color-white: var(--c-ink);
 
-  --color-sky-100: #e1eef0;
-  --color-sky-200: #bcdbe0;
-  --color-sky-300: #8ec3cc;
-  --color-sky-400: #62a8b5;
-  --color-sky-500: #468b98;
+  /* Neutros esverdeados: 100 = mais forte ... 950 = fundo/contraste */
+  --color-slate-100: var(--s-100);
+  --color-slate-200: var(--s-200);
+  --color-slate-300: var(--s-300);
+  --color-slate-400: var(--s-400);
+  --color-slate-500: var(--s-500);
+  --color-slate-600: var(--s-600);
+  --color-slate-700: var(--s-700);
+  --color-slate-800: var(--s-800);
+  --color-slate-900: var(--s-900);
+  --color-slate-950: var(--s-950);
 
-  --color-rose-100: #f8e1dc;
-  --color-rose-200: #f1c0b6;
-  --color-rose-300: #e8978a;
-  --color-rose-400: #dc6f60;
-  --color-rose-500: #c8513f;
-  --color-rose-950: #2a110d;
+  /* verde (lime)   = ação principal, vitória, confirmado */
+  --color-lime-200: var(--g-200);
+  --color-lime-300: var(--g-300);
+  --color-lime-400: var(--g-400);
+  --color-lime-500: var(--g-500);
+  /* dourado (yellow/amber) = troféu, 1º lugar, atenção */
+  --color-yellow-100: var(--y-100);
+  --color-yellow-200: var(--y-200);
+  --color-yellow-300: var(--y-300);
+  --color-yellow-400: var(--y-400);
+  --color-yellow-500: var(--y-500);
+  --color-amber-100: var(--y-100);
+  --color-amber-200: var(--y-200);
+  --color-amber-300: var(--y-300);
+  --color-amber-400: var(--y-400);
+  --color-amber-500: var(--y-500);
+  /* azul (sky) = informação, assistência, suplente */
+  --color-sky-100: var(--b-100);
+  --color-sky-200: var(--b-200);
+  --color-sky-300: var(--b-300);
+  --color-sky-400: var(--b-400);
+  --color-sky-500: var(--b-500);
+  /* vermelho (rose) = excluir, erro, derrota */
+  --color-rose-100: var(--r-100);
+  --color-rose-200: var(--r-200);
+  --color-rose-300: var(--r-300);
+  --color-rose-400: var(--r-400);
+  --color-rose-500: var(--r-500);
+  --color-rose-950: var(--r-950);
+  /* bronze (orange) = 3º lugar */
+  --color-orange-300: var(--o-300);
+  --color-orange-400: var(--o-400);
+  --color-orange-500: var(--o-500);
 
-  --color-orange-300: #d9a57e;
-  --color-orange-400: #c78b5e;
-  --color-orange-500: #a96f45;
+  /* Cantos arredondados, como nos apps de esporte */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+}
 
-  /* Cinzas puxados para o verde (no lugar do cinza-azulado padrão) */
-  --color-slate-100: #eef1ec;
-  --color-slate-200: #dde2da;
-  --color-slate-300: #bfc6bb;
-  --color-slate-400: #979f93;
-  --color-slate-500: #7c8478;
-  --color-slate-600: #5b6258;
-  --color-slate-700: #3f453d;
-  --color-slate-800: #272b26;
-  --color-slate-900: #181b17;
-  --color-slate-950: #0b0d0a;
+/* ---------------- Claro (padrão) ---------------- */
+:root {
+  color-scheme: light;
+  --c-app: #f2f4f3;
+  --c-surface: #ffffff;
+  --c-surface-2: #f2f5f3;
+  --c-surface-3: #e8ece9;
+  --c-card-shadow: 0 1px 2px rgba(17, 26, 21, 0.05), 0 4px 14px rgba(17, 26, 21, 0.05);
+  --c-float-shadow: 0 -1px 0 rgba(17, 26, 21, 0.06), 0 -6px 20px rgba(17, 26, 21, 0.06);
+  --c-ink: #111a15;
 
-  /* Cantos firmes: nada de cartões "bolha" */
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.75rem;
+  --s-100: #1a231d;
+  --s-200: #26302a;
+  --s-300: #3b463f;
+  --s-400: #56615a;
+  --s-500: #69736c;
+  --s-600: #78827b;
+  --s-700: #bcc4bf;
+  --s-800: #dfe5e1;
+  --s-900: #eef2ef;
+  --s-950: #ffffff;
+
+  --g-200: #145c2e;
+  --g-300: #157236;
+  --g-400: #147a38;
+  --g-500: #0f6a30;
+
+  --y-100: #5a4206;
+  --y-200: #6c4f08;
+  --y-300: #85630c;
+  --y-400: #a9790f;
+  --y-500: #8f660c;
+
+  --b-100: #0d4250;
+  --b-200: #115468;
+  --b-300: #17687c;
+  --b-400: #1f7a8e;
+  --b-500: #2a8a9e;
+
+  --r-100: #6c1b10;
+  --r-200: #8a2415;
+  --r-300: #a42f1d;
+  --r-400: #b93a26;
+  --r-500: #c4482f;
+  --r-950: #fdece8;
+
+  --o-300: #87512a;
+  --o-400: #995c31;
+  --o-500: #a96f45;
+}
+
+/* ---------------- Escuro: celular no modo escuro (sem escolha no app) ---------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --c-app: #0c0f0d;
+    --c-surface: #151916;
+    --c-surface-2: #1d221e;
+    --c-surface-3: #101311;
+    --c-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+    --c-float-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
+    --c-ink: #f3f6f2;
+
+    --s-100: #eef1ec;
+    --s-200: #dde2da;
+    --s-300: #bfc6bb;
+    --s-400: #9aa296;
+    --s-500: #7f877b;
+    --s-600: #5b6258;
+    --s-700: #3f453d;
+    --s-800: #272b26;
+    --s-900: #181b17;
+    --s-950: #0b0d0a;
+
+    --g-200: #c4edb3;
+    --g-300: #78db5a;
+    --g-400: #52cc33;
+    --g-500: #3fae22;
+
+    --y-100: #f7ecd0;
+    --y-200: #f3dfa6;
+    --y-300: #e9c357;
+    --y-400: #d9a92a;
+    --y-500: #b88a1c;
+
+    --b-100: #e1eef0;
+    --b-200: #bcdbe0;
+    --b-300: #8ec3cc;
+    --b-400: #62a8b5;
+    --b-500: #468b98;
+
+    --r-100: #f8e1dc;
+    --r-200: #f1c0b6;
+    --r-300: #e8978a;
+    --r-400: #dc6f60;
+    --r-500: #c8513f;
+    --r-950: #2a110d;
+
+    --o-300: #d9a57e;
+    --o-400: #c78b5e;
+    --o-500: #a96f45;
+  }
+}
+
+/* Escuro escolhido no app, e trechos sempre escuros (foto em tela cheia, cerimônia) */
+:root[data-theme='dark'],
+.theme-dark {
+    color-scheme: dark;
+    --c-app: #0c0f0d;
+    --c-surface: #151916;
+    --c-surface-2: #1d221e;
+    --c-surface-3: #101311;
+    --c-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+    --c-float-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
+    --c-ink: #f3f6f2;
+
+    --s-100: #eef1ec;
+    --s-200: #dde2da;
+    --s-300: #bfc6bb;
+    --s-400: #9aa296;
+    --s-500: #7f877b;
+    --s-600: #5b6258;
+    --s-700: #3f453d;
+    --s-800: #272b26;
+    --s-900: #181b17;
+    --s-950: #0b0d0a;
+
+    --g-200: #c4edb3;
+    --g-300: #78db5a;
+    --g-400: #52cc33;
+    --g-500: #3fae22;
+
+    --y-100: #f7ecd0;
+    --y-200: #f3dfa6;
+    --y-300: #e9c357;
+    --y-400: #d9a92a;
+    --y-500: #b88a1c;
+
+    --b-100: #e1eef0;
+    --b-200: #bcdbe0;
+    --b-300: #8ec3cc;
+    --b-400: #62a8b5;
+    --b-500: #468b98;
+
+    --r-100: #f8e1dc;
+    --r-200: #f1c0b6;
+    --r-300: #e8978a;
+    --r-400: #dc6f60;
+    --r-500: #c8513f;
+    --r-950: #2a110d;
+
+    --o-300: #d9a57e;
+    --o-400: #c78b5e;
+    --o-500: #a96f45;
+  color: var(--c-ink);
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #0b0d0b;
-    color: #eef1ec;
+    background-color: var(--c-app);
+    color: var(--c-ink);
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -85,43 +250,42 @@
   }
 
   ::selection {
-    background: #52cc33;
-    color: #0b0d0a;
+    background: var(--g-400);
+    color: var(--s-950);
   }
 
   :focus-visible {
-    outline: 2px solid #52cc33;
+    outline: 2px solid var(--g-400);
     outline-offset: 2px;
   }
 
   /* Evita zoom automático no iPhone/Safari ao focar em inputs */
   input, select, textarea {
     font-size: 16px !important;
-    caret-color: #52cc33;
+    caret-color: var(--g-400);
   }
   @media (min-width: 640px) {
     input, select, textarea {
       font-size: 14px !important;
     }
   }
+  input::placeholder, textarea::placeholder {
+    color: var(--s-500);
+  }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.005em;
+    letter-spacing: -0.01em;
   }
-
-  /* Títulos de tela: condensado, em caixa alta, como placa de estádio */
   h1 {
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-    line-height: 1.05;
+    font-weight: 800;
+    line-height: 1.1;
   }
   h2, h3 {
-    font-weight: 700;
+    font-weight: 800;
   }
   .font-display {
-    font-weight: 700;
+    font-weight: 800;
   }
 }
 
@@ -172,15 +336,15 @@
   }
 }
 
-/* Superfície lisa (antes: manchas de degradê verde) */
+/* Superfície lisa */
 .pitch-pattern {
-  background-color: #131613;
+  background-color: var(--c-surface);
 }
 
 /* Cerimônia de encerramento: o único momento com luz dourada */
 .gold-ceremony-bg {
   background-image: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(217, 169, 42, 0.16), transparent 70%);
-  background-color: #111410;
+  background-color: var(--c-surface);
 }
 
 ::-webkit-scrollbar {
@@ -188,14 +352,14 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0d0b;
+  background: var(--c-app);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2f29;
-  border-radius: 2px;
+  background: var(--s-700);
+  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f453d;
+  background: var(--s-600);
 }
 
 /* Carrosséis horizontais sem barra de rolagem visível */
@@ -206,10 +370,10 @@
   display: none;
 }
 
-/* Nome da marca: "Futebol" em branco, "B3" no verde do escudo (cores sólidas) */
+/* Nome da marca: primeira parte na cor do texto, segunda no verde do escudo */
 .text-chrome {
-  color: #eef1ec;
+  color: var(--c-ink);
 }
 .text-neon {
-  color: #52cc33;
+  color: var(--g-400);
 }

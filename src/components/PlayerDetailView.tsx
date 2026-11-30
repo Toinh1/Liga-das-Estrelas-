@@ -131,7 +131,7 @@ export const PlayerDetailView: React.FC<{
         <div className="relative">
           <PlayerAvatar player={player} size={104} className="!rounded-[28px] border border-white/10 shadow-xl shadow-black/40" />
           {!player.active && (
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">Inativo</span>
+            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-rose-500 text-snow text-[10px] font-bold">Inativo</span>
           )}
         </div>
         <div>
@@ -163,7 +163,7 @@ export const PlayerDetailView: React.FC<{
       {/* NÚMEROS */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         {tiles.map((t) => (
-          <div key={t.label} className="p-3.5 rounded-2xl bg-[#131613] border border-white/[0.07] flex sm:flex-col items-center sm:items-start gap-3">
+          <div key={t.label} className="p-3.5 rounded-2xl bg-surface shadow-card border border-white/[0.07] flex sm:flex-col items-center sm:items-start gap-3">
             <IconTile icon={t.icon} tone={t.tone} />
             <div>
               <div className="font-display font-extrabold text-lg text-white leading-none">{t.value}</div>
@@ -197,7 +197,7 @@ export const PlayerDetailView: React.FC<{
       {/* HISTÓRICO (CARROSSEL) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-base font-bold uppercase tracking-wide text-white">Histórico de peladas</h2>
+          <h2 className="font-display text-lg text-white leading-none">Histórico de peladas</h2>
           <span className="text-[11px] text-slate-500">{st?.history.length ?? 0} no total</span>
         </div>
         {!st || st.history.length === 0 ? (
@@ -213,7 +213,7 @@ export const PlayerDetailView: React.FC<{
                     setSelectedPeladaId(h.peladaId);
                     setActiveSection('hoje');
                   }}
-                  className="snap-start shrink-0 w-[150px] p-3 rounded-2xl bg-[#131613] border border-white/[0.07] text-left space-y-2.5 hover:border-lime-400/30 transition cursor-pointer"
+                  className="snap-start shrink-0 w-[150px] p-3 rounded-2xl bg-surface shadow-card border border-white/[0.07] text-left space-y-2.5 hover:border-lime-400/30 transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>{shortDay(h.date)}</span>
@@ -263,13 +263,13 @@ export const PlayerDetailView: React.FC<{
 
       {/* EVOLUÇÃO */}
       <div className={`${cardClass} !rounded-2xl p-4 space-y-3`}>
-        <h2 className="text-base font-bold uppercase tracking-wide text-white">Evolução</h2>
+        <h2 className="font-display text-lg text-white leading-none">Evolução</h2>
         <StackedBarChart
           data={evolution}
           series={[
             { key: 'goals', label: 'Gols', color: '#52CC33' },
             { key: 'assists', label: 'Assistências', color: '#62A8B5' },
-            { key: 'wins', label: 'Vitórias', color: '#52525B' },
+            { key: 'wins', label: 'Vitórias', color: 'var(--s-600)' },
           ]}
           emptyText="Ainda sem partidas registradas."
         />

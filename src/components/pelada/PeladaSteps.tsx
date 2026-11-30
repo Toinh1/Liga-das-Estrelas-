@@ -63,7 +63,7 @@ export const PeladaStepper: React.FC<{
             className={`relative flex flex-col items-center gap-1 py-2.5 px-1 rounded-2xl border transition cursor-pointer ${
               selected
                 ? 'bg-lime-400/15 border-lime-400/50'
-                : 'bg-[#131613] border-white/[0.07] hover:border-white/20'
+                : 'bg-surface shadow-card border-white/[0.07] hover:border-white/20'
             }`}
           >
             <span
@@ -81,11 +81,6 @@ export const PeladaStepper: React.FC<{
               {s.label}
             </span>
             <span className="text-[9px] sm:text-[10px] text-slate-500 leading-none">{s.hint}</span>
-            {progress.current === s.id && !progress.finished && (
-              <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 px-1.5 py-px rounded-full bg-yellow-400 text-[8px] font-black text-slate-950 uppercase tracking-wide">
-                agora
-              </span>
-            )}
           </button>
         );
       })}

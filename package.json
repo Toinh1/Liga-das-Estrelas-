@@ -5,6 +5,7 @@
   "description": "Gestão de pelada (presença, times, jogos e rankings) — um código, várias peladas",
   "type": "module",
   "scripts": {
+    "dev": "npm run dev:b3",
     "dev:b3": "vite --host --mode b3",
     "dev:estrelas": "vite --host --mode estrelas",
     "build": "npm run build:b3",

@@ -106,7 +106,7 @@ export const KeepOnlyPlayersModal: React.FC<{ onClose: () => void }> = ({ onClos
           type="button"
           disabled={busyAction || !preview || preview.keepIds.length === 0}
           onClick={confirm}
-          className={`${primaryBtn} w-full !py-3 !bg-rose-500 hover:!bg-rose-400 !text-white`}
+          className={`${primaryBtn} w-full !py-3 !bg-rose-500 hover:!bg-rose-400 !text-snow`}
         >
           Manter só esses jogadores
         </button>

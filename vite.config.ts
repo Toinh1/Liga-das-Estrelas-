@@ -23,13 +23,13 @@ export default defineConfig(({ mode }) => {
       },
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [`${dir}/apple-touch-icon.png`, `${dir}/favicon-64.png`, `${dir}/logo-256.png`],
+        includeAssets: [`${dir}/apple-touch-icon.png`, `${dir}/favicon-64.png`, `${dir}/logo-256.png`, `${dir}/shield-256.png`, `${dir}/shield-512.png`],
         manifest: {
           name: `${brand.name} — Gestão de Pelada`,
           short_name: brand.shortName,
           description: `${brand.name}: presença, times, jogos e rankings`,
-          theme_color: '#000000',
-          background_color: '#000000',
+          theme_color: '#ffffff',
+          background_color: '#f2f4f3',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',

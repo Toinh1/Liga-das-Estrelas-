@@ -37,7 +37,7 @@ export const HelpModal: React.FC<{ isAdmin: boolean; onClose: () => void }> = ({
     <Modal title={`Como funciona o ${BRAND.name}`} onClose={onClose}>
       <div className="p-4 sm:p-5 space-y-5">
         <section className="space-y-2.5">
-          <h3 className="text-base font-bold uppercase text-white">
+          <h3 className="font-display text-base text-white">
             {isAdmin ? 'Como tocar a pelada (admin)' : 'Como participar'}
           </h3>
           <ol className="space-y-2">
@@ -56,7 +56,7 @@ export const HelpModal: React.FC<{ isAdmin: boolean; onClose: () => void }> = ({
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-base font-bold uppercase text-white">O que tem em cada tela</h3>
+          <h3 className="font-display text-base text-white">O que tem em cada tela</h3>
           <div className="space-y-1.5">
             {SECTIONS.map((s) => {
               const Icon = s.icon;

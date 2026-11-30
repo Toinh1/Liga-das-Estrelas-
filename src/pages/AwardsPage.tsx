@@ -78,7 +78,7 @@ export const AwardsPage: React.FC = () => {
             <select
               value={periodKey}
               onChange={(e) => setPeriodKey(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#131613] border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-surface shadow-card border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer"
               aria-label="Período da premiação"
             >
               {snapshot.seasons.length > 0 && (
@@ -125,7 +125,7 @@ export const AwardsPage: React.FC = () => {
                       <div className="flex -space-x-3 pt-1">
                         {winners.slice(0, 4).map((p) => (
                           <button key={p!.id} onClick={() => openPlayerProfile(p!.id)} className="cursor-pointer" title={playerLabel(p)}>
-                            <PlayerAvatar player={p} size={64} className="border-2 border-[#131613] ring-2 ring-white/10" />
+                            <PlayerAvatar player={p} size={64} className="border-2 border-surface ring-2 ring-white/10" />
                           </button>
                         ))}
                       </div>
@@ -157,7 +157,7 @@ export const AwardsPage: React.FC = () => {
                           'Revelação definida!'
                         )
                       }
-                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1B1F1B] border border-white/10 text-xs text-white cursor-pointer"
+                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-surface-2 border border-white/10 text-xs text-white cursor-pointer"
                       aria-label="Escolher revelação"
                     >
                       <option value="">Escolher revelação…</option>

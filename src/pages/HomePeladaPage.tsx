@@ -174,7 +174,7 @@ export const HomePeladaPage: React.FC = () => {
       {/* PELADA ENCERRADA: ações fixas no rodapé, como nas outras etapas */}
       {isFinished && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-[#0E110E]/95 border border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
             <button
               onClick={() => setCeremonyPeladaId(pelada.id)}
               className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-sm font-bold transition cursor-pointer"

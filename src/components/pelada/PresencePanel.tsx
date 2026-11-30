@@ -177,7 +177,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
 
       {/* IMPORTAR DO WHATSAPP (aberto pelo rodapé) */}
       {importOpen && canEdit && (
-        <section className="rounded-xl bg-[#131613] border border-lime-400/30 p-3.5 space-y-3 animate-fade-in">
+        <section className="rounded-xl bg-surface shadow-card border border-lime-400/30 p-3.5 space-y-3 animate-fade-in">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-white">Importar lista do WhatsApp</h3>
             <button
@@ -227,7 +227,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
 
       {/* LISTA DOS CONFIRMADOS */}
       <section className="space-y-2.5">
-        <h2 className="font-display font-bold uppercase text-lg text-white leading-none">
+        <h2 className="font-display text-lg text-white leading-none">
           Confirmados <span className="text-slate-500">({groups.confirmed.length})</span>
         </h2>
         {groups.confirmed.length === 0 ? (
@@ -236,7 +236,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             {canEdit && ' Use "Importar lista" no rodapé ou confirme os jogadores abaixo.'}
           </div>
         ) : (
-          <ul className="rounded-xl bg-[#131613] border border-white/[0.08] divide-y divide-white/[0.06] md:grid md:grid-cols-2 md:divide-y-0">
+          <ul className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] md:grid md:grid-cols-2 md:divide-y-0">
             {groups.confirmed.map((p) => (
               PlayerRow({ p, status: 'confirmed' })
             ))}
@@ -248,7 +248,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
       {(groups.reserves.length > 0 || canEdit) && (
         <section className="space-y-2.5">
           <div>
-            <h2 className="font-display font-bold uppercase text-lg text-white leading-none">
+            <h2 className="font-display text-lg text-white leading-none">
               Suplentes <span className="text-slate-500">({groups.reserves.length})</span>
             </h2>
             <p className="mt-1 text-xs text-slate-400">Se alguém da lista faltar, o 1º suplente entra no lugar.</p>
@@ -258,7 +258,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
               Nenhum suplente. Use o botão "Suplente" em "Adicionar jogador à lista" ou escreva "Suplentes:" na lista importada.
             </div>
           ) : (
-            <ol className="rounded-xl bg-[#131613] border border-sky-400/20 divide-y divide-white/[0.06]">
+            <ol className="rounded-xl bg-surface shadow-card border border-sky-400/20 divide-y divide-white/[0.06]">
               {groups.reserves.map((p, i) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 px-3.5 py-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -305,7 +305,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
               <strong className="text-white">{playerLabel(leaving)}</strong> sai da lista. Escolha o suplente que entra no lugar
               {Object.values(pelada.lineRosters).some((ids) => ids.includes(leaving.id)) && ' (ele também fica no time de quem saiu)'}:
             </p>
-            <ol className="rounded-xl bg-[#131613] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
+            <ol className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
               {groups.reserves.map((r, i) => (
                 <li key={r.id}>
                   <button
@@ -368,7 +368,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
       {/* AÇÕES DO ADMIN: fixas no rodapé */}
       {canEdit && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-[#0E110E]/95 border border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
             <button
               onClick={() => {
                 setImportOpen((v) => !v);

@@ -62,7 +62,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
 
       {/* 2. JOGOS */}
       <section className="space-y-2.5">
-        <h2 className="font-display font-bold uppercase text-lg text-white leading-none">
+        <h2 className="font-display text-lg text-white leading-none">
           Jogos <span className="text-slate-500">({roundMatches.length})</span>
         </h2>
         {roundMatches.length === 0 ? (
@@ -71,7 +71,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
             {canEdit && ' Toque em "Registrar jogo" lá embaixo para começar.'}
           </div>
         ) : (
-          <ul className="rounded-xl bg-[#131613] border border-white/[0.08] divide-y divide-white/[0.06]">
+          <ul className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06]">
             {roundMatches.map((m) => {
               const home = lineMap.get(m.homeLineId);
               const away = lineMap.get(m.awayLineId);
@@ -162,10 +162,10 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
       {canEdit && lines.length >= 2 && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
           {tieOpen && tie.length > 0 && (
-            <div className="mb-2 p-3.5 rounded-xl bg-[#1A1708] border border-yellow-400/40 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] animate-fade-in">
+            <div className="mb-2 p-3.5 rounded-xl bg-surface border border-yellow-400/40 shadow-lg animate-fade-in">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-display font-bold uppercase text-lg text-yellow-300 leading-tight">Empate no 1º lugar</div>
+                  <div className="font-display text-lg text-yellow-300 leading-tight">Empate no 1º lugar</div>
                   <p className="mt-1 text-sm text-slate-200 leading-snug">
                     <strong>{tieLabel}</strong> estão iguais em tudo ({tie[0].points} pts, {tie[0].wins} V, saldo{' '}
                     {tie[0].goalDifference > 0 ? '+' : ''}
@@ -193,7 +193,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               )}
             </div>
           )}
-          <div className="flex gap-2 p-2 rounded-xl bg-[#0E110E]/95 border border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
             {live ? (
               <button
                 onClick={() => setEditor({})}

@@ -1,5 +1,5 @@
 /**
- * Componentes visuais compartilhados do FutebolB3 (tema escuro + verde-limão).
+ * Componentes visuais compartilhados (tema claro/escuro, segue o celular).
  */
 import React from 'react';
 import { ChevronRight, X } from 'lucide-react';
@@ -7,23 +7,23 @@ import { BRAND, brandAsset } from '../brand';
 import { SKILL_MAX, type Player, type Season } from '../types/domain';
 import { formatMonthKey, type PeriodFilter } from '../utils/statsEngine';
 
-export const cardClass = 'rounded-3xl bg-[#131613] border border-white/[0.08]';
+export const cardClass = 'rounded-2xl bg-surface shadow-card border border-white/[0.06]';
 export const inputClass =
-  'w-full px-3.5 py-2.5 rounded-xl bg-[#1B1F1B] border border-white/10 text-sm text-white focus:outline-none focus:border-lime-400 transition';
+  'w-full px-3.5 py-3 rounded-xl bg-surface-2 border border-white/[0.08] text-sm text-white focus:outline-none focus:border-lime-400 focus:ring-4 focus:ring-lime-400/15 transition';
 export const primaryBtn =
-  'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-500 active:scale-[0.98] text-slate-950 font-bold text-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 export const ghostBtn =
-  'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-2 border border-white/[0.1] shadow-card text-sm font-semibold text-slate-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const PageHeader: React.FC<{
   title: string;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
 }> = ({ title, subtitle, actions }) => (
-  <div className="pt-1 pb-3 border-b border-white/[0.08] flex flex-wrap items-end justify-between gap-3">
+  <div className="pt-1 pb-1 flex flex-wrap items-end justify-between gap-3">
     <div className="min-w-0">
-      <h1 className="text-2xl sm:text-3xl text-white">{title}</h1>
-      {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+      <h1 className="text-[28px] sm:text-3xl text-white">{title}</h1>
+      {subtitle && <p className="text-sm text-slate-400 mt-1">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
   </div>
@@ -40,7 +40,7 @@ export function SegmentedTabs<T extends string>({
 }) {
   return (
     <div
-      className="grid gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]"
+      className="grid gap-1 p-1 rounded-xl bg-surface-3 border border-white/[0.04]"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       role="tablist"
     >
@@ -50,8 +50,8 @@ export function SegmentedTabs<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer truncate ${
-            value === o.id ? 'bg-lime-400 text-slate-950' : 'text-slate-400 hover:text-white'
+          className={`py-2 px-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition cursor-pointer truncate ${
+            value === o.id ? 'bg-surface text-white shadow-card' : 'text-slate-400 hover:text-white'
           }`}
         >
           {o.label}
@@ -79,7 +79,7 @@ export function ChipGroup<T extends string>({
           className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${
             value === o.id
               ? 'bg-lime-400/15 text-lime-400 border border-lime-400/40'
-              : 'bg-[#131613] text-slate-400 border border-white/[0.06] hover:text-white'
+              : 'bg-surface shadow-card text-slate-400 border border-white/[0.06] hover:text-white'
           }`}
         >
           {o.label}
@@ -105,7 +105,7 @@ export const StatTile: React.FC<{
     slate: 'text-slate-300',
   }[tone];
   return (
-    <div className="p-3 rounded-xl bg-[#1B1F1B] border border-white/5 text-center" title={hint}>
+    <div className="p-3 rounded-xl bg-surface-2 border border-white/5 text-center" title={hint}>
       <div className={`font-display font-bold text-2xl leading-none ${color}`}>{value}</div>
       <div className="text-[11px] text-slate-400 mt-1">{label}</div>
     </div>
@@ -130,17 +130,35 @@ export const PlayerAvatar: React.FC<{ player?: Player; size?: number; className?
   player,
   size = 32,
   className = '',
-}) => (
-  <img
-    src={player?.photoUrl}
-    alt={player ? player.nickname || player.name : ''}
-    width={size}
-    height={size}
-    loading="lazy"
-    className={`rounded-full object-cover shrink-0 bg-[#1B1F1B] ${className}`}
-    style={{ width: size, height: size }}
-  />
-);
+}) => {
+  const label = player ? player.nickname || player.name : '';
+  // Sem foto (ou com a arte de iniciais gerada no cadastro): iniciais no tema do app
+  if (!player?.photoUrl || player.photoUrl.startsWith('data:image/svg+xml')) {
+    const parts = label.trim().split(/\s+/).filter(Boolean);
+    const initials = (parts.length >= 2 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : label.slice(0, 2)).toUpperCase();
+    return (
+      <span
+        role="img"
+        aria-label={label}
+        className={`rounded-full shrink-0 inline-flex items-center justify-center bg-lime-400/12 text-lime-300 font-bold select-none ${className}`}
+        style={{ width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.36)) }}
+      >
+        {initials || '?'}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={player.photoUrl}
+      alt={label}
+      width={size}
+      height={size}
+      loading="lazy"
+      className={`rounded-full object-cover shrink-0 bg-surface-2 ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
+};
 
 /** Selo curto de goleiro, no lugar do emoji de luva. */
 export const GkTag: React.FC = () => (
@@ -243,32 +261,48 @@ export const Modal: React.FC<{
   onClose: () => void;
   children: React.ReactNode;
   wide?: boolean;
-}> = ({ title, onClose, children, wide }) => (
+}> = ({ title, onClose, children, wide }) => {
+  // Trava a rolagem da página de trás enquanto a janela está aberta (no iPhone a
+  // página rolava junto e a janela "pulava")
+  React.useEffect(() => {
+    const body = document.body;
+    const prev = { overflow: body.style.overflow, overscroll: body.style.overscrollBehavior };
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    return () => {
+      body.style.overflow = prev.overflow;
+      body.style.overscrollBehavior = prev.overscroll;
+    };
+  }, []);
+  return (
   <div
-    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 sm:p-4"
+    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 sm:p-4 overscroll-none"
     onClick={onClose}
   >
     <div
-      className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141714] border border-white/10 shadow-2xl animate-fade-in`}
+      className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-surface border border-white/[0.06] shadow-2xl animate-fade-in`}
       onClick={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
-        <h2 className="text-base font-bold uppercase tracking-wide text-white">{title}</h2>
+      <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+        <h2 className="text-lg font-display text-white">{title}</h2>
         <button
           onClick={onClose}
-          className="-mr-1.5 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer transition"
+          className="-mr-1.5 w-9 h-9 inline-flex items-center justify-center rounded-full bg-surface-2 text-slate-400 hover:text-white cursor-pointer transition"
           aria-label="Fechar"
         >
-          <X className="w-4 h-4" />
+          <X className="w-[18px] h-[18px]" />
         </button>
       </div>
-      <div className="overflow-y-auto">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] pb-[env(safe-area-inset-bottom,0px)]">
+        {children}
+      </div>
     </div>
   </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // Filtro de período (todas / temporada / mês / pelada)
@@ -305,7 +339,7 @@ export const PeriodSelect: React.FC<{
   <select
     value={periodKey(value)}
     onChange={(e) => onChange(parsePeriodKey(e.target.value))}
-    className="px-3 py-2 rounded-xl bg-[#131613] border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer max-w-full"
+    className="px-3 py-2 rounded-xl bg-surface shadow-card border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer max-w-full"
     aria-label="Período"
   >
     <option value="all">Todo o histórico</option>
@@ -407,8 +441,8 @@ export const SessionCard: React.FC<{
       <div className="flex items-start gap-3">
         <IconTile icon={icon} tone={tone} />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold text-white truncate">{title}</div>
-          {subtitle && <div className="text-[11px] text-slate-400 mt-0.5 truncate">{subtitle}</div>}
+          <div className="text-[15px] font-semibold text-white truncate">{title}</div>
+          {subtitle && <div className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</div>}
         </div>
         {right}
       </div>
@@ -425,14 +459,14 @@ export const SessionCard: React.FC<{
       )}
     </>
   );
-  const cls = 'w-full text-left rounded-2xl bg-[#131613] border border-white/[0.07] p-3.5 transition';
+  const cls = 'w-full text-left rounded-2xl bg-surface shadow-card border border-white/[0.07] p-3.5 transition';
   return onClick ? (
     <div
       role="button"
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onClick()}
-      className={`${cls} hover:border-lime-400/30 hover:bg-[#1A1A1A] cursor-pointer`}
+      className={`${cls} hover:border-lime-400/30 hover:bg-surface-2 cursor-pointer`}
     >
       {body}
     </div>
@@ -449,13 +483,13 @@ export const RingProgress: React.FC<{ value: number; size?: number; label?: stri
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={label ?? `${v}%`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={3} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--s-800)" strokeWidth={3} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#52CC33"
+          stroke="var(--g-400)"
           strokeWidth={3}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -511,20 +545,24 @@ export function dayPeriod(time?: string): string {
 // ---------------------------------------------------------------------------
 
 /** Escudo oficial da pelada. */
+/**
+ * Escudo da pelada, recortado do fundo preto da arte original (shield-*.png),
+ * então aparece igual sobre o fundo claro e o escuro.
+ */
 export const BrandLogo: React.FC<{ size?: number; className?: string }> = ({ size = 40, className = '' }) => (
   <img
-    src={brandAsset(size > 128 ? 'icon-512.png' : 'logo-256.png')}
+    src={brandAsset(size > 128 ? 'shield-512.png' : 'shield-256.png')}
     alt={BRAND.name}
     width={size}
     height={size}
-    className={`shrink-0 object-contain mix-blend-screen ${className}`}
+    className={`shrink-0 object-contain ${className}`}
     style={{ width: size, height: size }}
   />
 );
 
 /** Nome no estilo do logo: 1ª parte prateada + 2ª parte verde-neon, itálico e pesado. */
 export const BrandWordmark: React.FC<{ className?: string }> = ({ className = 'text-base' }) => (
-  <span className={`font-display font-bold uppercase tracking-wide leading-none ${className}`}>
+  <span className={`font-brand font-extrabold uppercase tracking-[0.02em] leading-none ${className}`}>
     <span className="text-chrome whitespace-pre">{BRAND.wordmark[0]}</span>
     <span className="text-neon">{BRAND.wordmark[1]}</span>
   </span>

@@ -380,7 +380,7 @@ export const MatchEditorModal: React.FC<{
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-4 h-4 rounded-md border border-white/25 shrink-0" style={{ backgroundColor: line?.colorHex }} />
-            <span className="font-display uppercase text-lg font-bold text-white truncate">{line?.name}</span>
+            <span className="font-display text-lg text-white truncate">{line?.name}</span>
             <span className="font-display text-2xl font-bold text-lime-400 leading-none">{goals}</span>
           </div>
           <span className={`text-xs font-bold text-right ${missing > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
@@ -388,11 +388,11 @@ export const MatchEditorModal: React.FC<{
           </span>
         </div>
         {goals === 0 && !liveMode && !hasKeeper ? null : roster.length === 0 ? (
-          <div className="text-xs text-slate-500 px-3 py-2 rounded-xl bg-[#1B1F1B]">
+          <div className="text-xs text-slate-500 px-3 py-2 rounded-xl bg-surface-2">
             Esta linha não tem jogadores escalados. Defina os times para registrar autores.
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#1B1F1B] border border-white/5 divide-y divide-white/5">
+          <div className="rounded-2xl bg-surface-2 border border-white/5 divide-y divide-white/5">
             <label className="flex items-center gap-2 px-3 py-2.5 bg-yellow-400/[0.04]">
               <span className="text-base leading-none" aria-hidden>🧤</span>
               <span className="text-sm font-semibold text-yellow-200 shrink-0">No gol:</span>
@@ -402,9 +402,9 @@ export const MatchEditorModal: React.FC<{
                 aria-label={`Goleiro da ${line?.name ?? 'linha'}`}
                 className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-white border border-white/10 rounded-lg px-2 py-1.5 cursor-pointer"
               >
-                <option value="" className="bg-[#131613]">Ninguém (sem contar defesas)</option>
+                <option value="" className="bg-surface shadow-card">Ninguém (sem contar defesas)</option>
                 {roster.map((p) => (
-                  <option key={p.id} value={p.id} className="bg-[#131613]">
+                  <option key={p.id} value={p.id} className="bg-surface shadow-card">
                     {playerLabel(p)}
                   </option>
                 ))}
@@ -500,7 +500,7 @@ export const MatchEditorModal: React.FC<{
                     const line = lineById.get(side === 'home' ? live.homeLineId : live.awayLineId);
                     const goals = side === 'home' ? live.homeGoals : live.awayGoals;
                     return (
-                      <div key={side} className="rounded-xl border bg-[#131613] p-3 space-y-3 text-center" style={{ borderColor: `${line?.colorHex ?? '#ffffff'}66` }}>
+                      <div key={side} className="rounded-xl border bg-surface shadow-card p-3 space-y-3 text-center" style={{ borderColor: `${line?.colorHex ?? '#ffffff'}66` }}>
                         <div className="flex items-center justify-center gap-1.5 min-w-0">
                           <span className="w-3 h-3 rounded-sm border border-white/25 shrink-0" style={{ backgroundColor: line?.colorHex }} />
                           <span className="text-sm font-bold text-white truncate">{line?.name.replace(/^linha\s+/i, '')}</span>
@@ -574,7 +574,7 @@ export const MatchEditorModal: React.FC<{
           </div>
         )}
         {step === 'authors' && (
-          <div className="rounded-xl border border-white/10 bg-[#131613] px-4 py-3.5 text-center">
+          <div className="rounded-xl border border-white/10 bg-surface shadow-card px-4 py-3.5 text-center">
             <div className="flex items-center justify-center gap-3">
               <span className={`text-sm truncate ${homeGoals > awayGoals ? 'font-bold text-white' : 'text-slate-300'}`}>
                 {home?.name.replace(/^linha\s+/i, '')}
@@ -607,7 +607,7 @@ export const MatchEditorModal: React.FC<{
             const block = (
               <div
                 key={side}
-                className="p-2.5 rounded-2xl bg-[#1B1F1B] border-2 space-y-2"
+                className="p-2.5 rounded-2xl bg-surface-2 border-2 space-y-2"
                 style={{ borderColor: `${lineById.get(lineId)?.colorHex ?? '#ffffff'}80` }}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -623,7 +623,7 @@ export const MatchEditorModal: React.FC<{
                     aria-label={side === 'home' ? 'Linha mandante' : 'Linha adversária'}
                   >
                     {lines.map((l) => (
-                      <option key={l.id} value={l.id} className="bg-[#131613]">
+                      <option key={l.id} value={l.id} className="bg-surface shadow-card">
                         {l.name}
                       </option>
                     ))}

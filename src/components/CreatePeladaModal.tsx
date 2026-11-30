@@ -164,7 +164,7 @@ export const CreatePeladaModal: React.FC = () => {
                   type="button"
                   onClick={() => toggleLine(line.id)}
                   className={`p-2.5 rounded-xl border flex items-center justify-between transition cursor-pointer ${
-                    active ? 'border-lime-400 bg-lime-400/10' : 'border-white/10 bg-[#1B1F1B] opacity-55'
+                    active ? 'border-lime-400 bg-lime-400/10' : 'border-white/10 bg-surface-2 opacity-55'
                   }`}
                 >
                   <LineBadge line={line} size="sm" />

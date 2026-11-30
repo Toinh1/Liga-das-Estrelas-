@@ -13,7 +13,7 @@ export const StandingsTable: React.FC<{
 }> = ({ rows, title, finished, showTitles }) => (
   <div className={`${cardClass} overflow-hidden`}>
     <div className="px-4 sm:px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-2">
-      <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white">{title}</h2>
+      <h2 className="font-display text-lg sm:text-xl text-white">{title}</h2>
       <span className="text-xs text-slate-500 shrink-0">V=3 • E=1 • D=0</span>
     </div>
     {rows.length === 0 ? (

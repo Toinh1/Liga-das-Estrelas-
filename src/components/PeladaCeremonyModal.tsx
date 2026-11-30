@@ -84,7 +84,7 @@ export const PeladaCeremonyModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4 overflow-y-auto">
+    <div className="theme-dark fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4 overflow-y-auto">
       <div className="relative w-full max-w-4xl gold-ceremony-bg border border-yellow-400/30 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
         {/* Confetes sutis decorativos */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -107,7 +107,7 @@ export const PeladaCeremonyModal: React.FC = () => {
         <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/30">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-yellow-400" />
-            <span className="text-xs font-extrabold uppercase tracking-widest text-yellow-400">
+            <span className="font-display text-base text-yellow-300">
               Cerimônia Oficial de Encerramento
             </span>
           </div>
@@ -135,12 +135,12 @@ export const PeladaCeremonyModal: React.FC = () => {
               <Trophy className="w-11 h-11" />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
-                {pelada.title} • {formatDateBR(pelada.date)}
-              </p>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
                 {championLine ? `${championLine.name} Campeã!` : 'Resumo da Rodada'}
               </h2>
+              <p className="text-sm text-slate-400 mt-1">
+                {pelada.title} · {formatDateBR(pelada.date)}
+              </p>
             </div>
 
             {championStanding && (
@@ -187,7 +187,7 @@ export const PeladaCeremonyModal: React.FC = () => {
           {/* Premiações Individuais (3 Cards de Gala) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Melhor Jogador */}
-            <div className="p-5 rounded-2xl bg-[#121822]/90 border border-yellow-400/30 flex flex-col items-center text-center">
+            <div className="p-5 rounded-2xl bg-surface-2 border border-yellow-400/30 flex flex-col items-center text-center">
               <div className="w-10 h-10 rounded-xl bg-yellow-400/15 text-yellow-400 flex items-center justify-center mb-3">
                 <Award className="w-5 h-5" />
               </div>
@@ -219,7 +219,7 @@ export const PeladaCeremonyModal: React.FC = () => {
             </div>
 
             {/* Melhor Goleiro */}
-            <div className="p-5 rounded-2xl bg-[#121822]/90 border border-sky-400/30 flex flex-col items-center text-center">
+            <div className="p-5 rounded-2xl bg-surface-2 border border-sky-400/30 flex flex-col items-center text-center">
               <div className="w-10 h-10 rounded-xl bg-sky-400/15 text-sky-400 flex items-center justify-center mb-3">
                 <Shield className="w-5 h-5" />
               </div>
@@ -251,7 +251,7 @@ export const PeladaCeremonyModal: React.FC = () => {
             </div>
 
             {/* Artilheiro */}
-            <div className="p-5 rounded-2xl bg-[#121822]/90 border border-lime-400/30 flex flex-col items-center text-center">
+            <div className="p-5 rounded-2xl bg-surface-2 border border-lime-400/30 flex flex-col items-center text-center">
               <div className="w-10 h-10 rounded-xl bg-lime-400/15 text-lime-400 flex items-center justify-center mb-3">
                 <Flame className="w-5 h-5" />
               </div>
@@ -310,7 +310,7 @@ export const PeladaCeremonyModal: React.FC = () => {
 
           {/* Classificação Final das Linhas + Foto Oficial */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-2xl bg-[#131613] border border-white/10 overflow-hidden">
+            <div className="rounded-2xl bg-surface shadow-card border border-white/10 overflow-hidden">
               <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
                 <Medal className="w-4 h-4 text-yellow-400" />
                 <h3 className="text-sm font-bold text-white">Classificação Final das Linhas</h3>
@@ -361,7 +361,7 @@ export const PeladaCeremonyModal: React.FC = () => {
             </div>
 
             {/* Foto oficial da rodada */}
-            <div className="rounded-2xl bg-[#131613] border border-white/10 overflow-hidden flex flex-col">
+            <div className="rounded-2xl bg-surface shadow-card border border-white/10 overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
                 <Camera className="w-4 h-4 text-lime-400" />
                 <h3 className="text-sm font-bold text-white">Foto Oficial da Rodada</h3>

@@ -20,7 +20,7 @@ const AppRouter: React.FC = () => {
 
   if (loadingInitial) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-app flex flex-col items-center justify-center gap-3">
         <BrandLogo size={120} className="animate-pulse" />
         <div className="text-xs font-bold text-slate-400">Carregando {BRAND.name}...</div>
       </div>
@@ -50,7 +50,7 @@ const AppRouter: React.FC = () => {
 
 /** Pelada ainda sem projeto Firebase: avisa em vez de tentar conectar. */
 const FirebaseMissing: React.FC = () => (
-  <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-3 p-6 text-center">
+  <div className="min-h-screen bg-app flex flex-col items-center justify-center gap-3 p-6 text-center">
     <BrandLogo size={120} />
     <div className="text-sm font-bold text-white">{BRAND.name} ainda não está configurado</div>
     <div className="text-xs text-slate-400 max-w-xs">

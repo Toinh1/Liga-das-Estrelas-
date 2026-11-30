@@ -128,7 +128,7 @@ export const SwapPlayerModal: React.FC<{
     );
   };
 
-  const listCls = 'rounded-xl bg-[#131613] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden';
+  const listCls = 'rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden';
   const toggleCls =
     'w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border border-white/10 text-sm font-semibold text-slate-200 hover:bg-white/[0.04] cursor-pointer';
 
@@ -160,7 +160,7 @@ export const SwapPlayerModal: React.FC<{
 
         {/* 1. Mesmo nível */}
         <section className="space-y-2">
-          <h3 className="font-display font-bold uppercase text-base text-white">
+          <h3 className="font-display text-base text-white">
             Trocar com o mesmo nível <span className="text-slate-500">(N{player.skillLevel})</span>
           </h3>
           {sameLevel.length ? (

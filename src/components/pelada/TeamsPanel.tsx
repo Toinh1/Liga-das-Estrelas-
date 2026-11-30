@@ -48,7 +48,7 @@ const LineColorPicker: React.FC<{
           onClick={() => !active && onPick(l.id)}
           className={`w-7 h-7 rounded-full border-2 transition shrink-0 ${
             active
-              ? 'border-white ring-2 ring-lime-400 ring-offset-1 ring-offset-[#1B1F1B] cursor-default'
+              ? 'border-white ring-2 ring-lime-400 ring-offset-1 ring-offset-surface-2 cursor-default'
               : 'border-white/20 opacity-50 hover:opacity-100 hover:scale-110 cursor-pointer'
           }`}
           style={{ backgroundColor: l.colorHex }}
@@ -246,7 +246,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
       (a, b) => a.skillLevel - b.skillLevel || playerLabel(a).localeCompare(playerLabel(b), 'pt-BR')
     );
     return (
-      <section className="rounded-xl bg-[#131613] border border-white/[0.08] overflow-hidden">
+      <section className="rounded-xl bg-surface shadow-card border border-white/[0.08] overflow-hidden">
         <button
           type="button"
           onClick={() => setLevelsOpen(!open)}
@@ -254,7 +254,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
           aria-expanded={open}
         >
           <div className="text-left min-w-0">
-            <div className="font-display font-bold uppercase text-lg text-white leading-none">
+            <div className="font-display text-lg text-white leading-none">
               Nível dos confirmados <span className="text-slate-500">({confirmed.length})</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -373,7 +373,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
 
       {/* CORES / LINHAS */}
       {colorsOpen && canEdit && (
-        <div className="rounded-xl bg-[#131613] border border-white/[0.08] p-3.5 space-y-3 animate-fade-in">
+        <div className="rounded-xl bg-surface shadow-card border border-white/[0.08] p-3.5 space-y-3 animate-fade-in">
           <div className="text-xs font-semibold text-slate-300">Linhas (cores) desta pelada:</div>
           <div className="flex flex-wrap gap-2">
             {snapshot.lines.map((line) => {
@@ -382,7 +382,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                 <div
                   key={line.id}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${
-                    active ? 'border-lime-400 bg-lime-400/10' : 'border-white/10 bg-[#1B1F1B] opacity-60'
+                    active ? 'border-lime-400 bg-lime-400/10' : 'border-white/10 bg-surface-2 opacity-60'
                   }`}
                 >
                   <button type="button" onClick={() => toggleLine(line.id)} className="inline-flex items-center gap-2 cursor-pointer">
@@ -452,7 +452,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
             return (
               <section
                 key={line.id}
-                className={`rounded-xl bg-[#131613] border overflow-hidden ${draft ? 'border-dashed' : ''}`}
+                className={`rounded-xl bg-surface shadow-card border overflow-hidden ${draft ? 'border-dashed' : ''}`}
                 style={{ borderColor: `${line.colorHex}66` }}
                 aria-label={line.name}
               >
@@ -468,7 +468,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                       <span className="text-[9px] font-bold uppercase tracking-wider leading-none mt-0.5 opacity-80">linha</span>
                     </span>
                     <span className="w-5 h-5 rounded-md border border-white/25 shrink-0" style={{ backgroundColor: line.colorHex }} />
-                    <h3 className="font-display font-bold uppercase text-xl text-white truncate">{line.name}</h3>
+                    <h3 className="font-display text-xl text-white truncate">{line.name}</h3>
                     <span className="text-sm text-slate-500 shrink-0">{teamPlayers.length}</span>
                   </div>
                   {isAdmin && teamPlayers.length > 0 && (
@@ -498,9 +498,9 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
                           aria-label={`Goleiro da ${line.name}`}
                           className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-white border border-white/10 rounded-lg px-2 py-1.5 cursor-pointer"
                         >
-                          <option value="" className="bg-[#131613]">Ninguém definido (revezam)</option>
+                          <option value="" className="bg-surface shadow-card">Ninguém definido (revezam)</option>
                           {teamPlayers.map((p) => (
-                            <option key={p.id} value={p.id} className="bg-[#131613]">
+                            <option key={p.id} value={p.id} className="bg-surface shadow-card">
                               {playerLabel(p)}
                               {p.position === 'Goleiro' ? ' (goleiro)' : ''}
                             </option>
@@ -601,7 +601,7 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
       {/* AÇÕES DO ADMIN: fixas no rodapé */}
       {canEdit && lines.length > 0 && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-[#0E110E]/95 border border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
             {draft ? (
               <>
                 <button

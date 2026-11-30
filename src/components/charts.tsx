@@ -31,7 +31,9 @@ export const StackedBarChart: React.FC<{
 
   const W = 100;
   const gap = data.length > 12 ? 1 : 2;
-  const barW = (W - gap * (data.length - 1)) / data.length;
+  // Barras com largura máxima: com poucas peladas elas não viram blocos enormes
+  const barW = Math.min(12, (W - gap * (data.length - 1)) / data.length);
+  const x0 = (W - (barW * data.length + gap * (data.length - 1))) / 2;
 
   return (
     <div className="space-y-2">
@@ -51,14 +53,14 @@ export const StackedBarChart: React.FC<{
               x2={W}
               y1={height * f}
               y2={height * f}
-              stroke="rgba(255,255,255,0.05)"
+              style={{ stroke: 'var(--s-800)' }}
               strokeWidth={0.4}
               vectorEffect="non-scaling-stroke"
             />
           ))}
           {data.map((d, i) => {
             let y = height;
-            const x = i * (barW + gap);
+            const x = x0 + i * (barW + gap);
             return (
               <g
                 key={i}
@@ -79,7 +81,7 @@ export const StackedBarChart: React.FC<{
                       y={y}
                       width={barW}
                       height={Math.max(0, h)}
-                      fill={s.color}
+                      style={{ fill: s.color }}
                       opacity={hover === null || hover === i ? 1 : 0.45}
                       rx={0.8}
                     />
@@ -90,7 +92,7 @@ export const StackedBarChart: React.FC<{
           })}
         </svg>
         {hover !== null && data[hover] && (
-          <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-lg bg-[#242424] border border-white/10 text-[11px] text-slate-200 whitespace-nowrap pointer-events-none shadow-xl">
+          <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-lg bg-surface border border-white/10 text-[11px] text-slate-200 whitespace-nowrap pointer-events-none shadow-xl">
             <div className="font-bold text-white">{data[hover].title || data[hover].label}</div>
             {series.map((s) => (
               <span key={s.key} className="mr-2">
@@ -121,7 +123,7 @@ export const StackedBarChart: React.FC<{
 export const HorizontalBars: React.FC<{
   rows: { id: string; label: React.ReactNode; value: number; suffix?: string }[];
   color?: string;
-}> = ({ rows, color = '#52CC33' }) => {
+}> = ({ rows, color = 'var(--g-400)' }) => {
   const max = Math.max(1, ...rows.map((r) => r.value));
   if (rows.length === 0) return <div className="py-6 text-center text-xs text-slate-500">Sem dados.</div>;
   return (

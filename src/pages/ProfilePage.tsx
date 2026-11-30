@@ -37,11 +37,12 @@ export const ProfilePage: React.FC = () => {
     <div className="space-y-5">
       {/* PRÓXIMA PELADA */}
       {nextPelada && (
+        <section aria-labelledby="perfil-proxima" className="space-y-2.5">
+        <h2 id="perfil-proxima" className="font-display text-lg text-white leading-none">Próxima pelada</h2>
         <div className={`${cardClass} p-4 sm:p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wide text-lime-400">Próxima pelada</div>
-              <div className="text-base font-extrabold text-white">{nextPelada.title}</div>
+              <div className="font-display text-xl text-white">{nextPelada.title}</div>
               <div className="text-xs text-slate-400 inline-flex items-center gap-1">
                 <CalendarDays className="w-3.5 h-3.5" /> {formatDateBR(nextPelada.date)} às {nextPelada.time} • {confirmedCount} confirmados
               </div>
@@ -59,7 +60,7 @@ export const ProfilePage: React.FC = () => {
             </span>
           </div>
           {myLine ? (
-            <div className="p-3 rounded-2xl bg-[#1B1F1B] border border-white/5 space-y-2">
+            <div className="p-3 rounded-2xl bg-surface-2 border border-white/5 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: myLine.colorHex }} />
                 Seu time: {myLine.name}
@@ -85,6 +86,7 @@ export const ProfilePage: React.FC = () => {
             Ver times e jogos →
           </button>
         </div>
+        </section>
       )}
 
       {/* MEU PERFIL E ESTATÍSTICAS */}
