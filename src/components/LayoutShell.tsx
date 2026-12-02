@@ -303,7 +303,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
             if (slot === 'CENTER') {
               const CenterIcon = isAdmin ? Plus : Swords;
               return (
-                <div key={slot} className="flex flex-col items-center justify-center">
+                <div key={slot} className="flex flex-col items-center justify-center gap-0.5">
                   <button
                     onClick={() => {
                       setMoreOpen(false);
@@ -316,6 +316,8 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                     <CenterIcon className="w-[22px] h-[22px]" strokeWidth={2.2} />
                   </button>
                   <span className="sr-only">{isAdmin ? 'Nova pelada' : 'Jogar'}</span>
+                  {/* espaço do tamanho de um nome de aba: deixa o + na mesma altura dos outros ícones */}
+                  <span className="text-[11px] invisible" aria-hidden>.</span>
                 </div>
               );
             }
@@ -324,13 +326,14 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 <button
                   key={slot}
                   onClick={() => setMoreOpen((v) => !v)}
-                  className={`relative flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer select-none ${
+                  className={`relative flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer select-none ${
                     moreActive || moreOpen ? 'text-lime-400' : 'text-slate-400'
                   }`}
                   aria-expanded={moreOpen}
                 >
-                  {(moreActive || moreOpen) && <span className="absolute top-0 inset-x-5 h-[3px] rounded-b-full bg-lime-400" aria-hidden />}
-                  <Menu className="w-[22px] h-[22px]" strokeWidth={moreActive || moreOpen ? 2.2 : 1.8} />
+                  <span className={`flex items-center justify-center w-11 h-11 rounded-xl transition-colors ${moreActive || moreOpen ? 'bg-lime-400 text-snow' : ''}`}>
+                    <Menu className="w-[22px] h-[22px]" strokeWidth={moreActive || moreOpen ? 2.2 : 1.8} />
+                  </span>
                   <span className={`text-[11px] ${moreActive || moreOpen ? 'font-semibold' : 'font-medium'}`}>Mais</span>
                   {votingIsOpen && <span className="absolute top-3 right-[calc(50%-17px)] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-surface" />}
                 </button>
@@ -344,12 +347,13 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 key={slot}
                 onClick={() => go(slot)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer select-none ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer select-none ${
                   active ? 'text-lime-400' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {active && <span className="absolute top-0 inset-x-5 h-[3px] rounded-b-full bg-lime-400" aria-hidden />}
-                <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                <span className={`flex items-center justify-center w-11 h-11 rounded-xl transition-colors ${active ? 'bg-lime-400 text-snow' : ''}`}>
+                  <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                </span>
                 <span className={`text-[11px] ${active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
                 {badgeFor(slot) && <span className="absolute top-3 right-[calc(50%-17px)] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-surface" />}
               </button>
