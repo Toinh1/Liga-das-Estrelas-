@@ -212,7 +212,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
       {/* CONTEÚDO */}
       <div className="flex-1 lg:pl-60 flex flex-col min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
-        <header className="on-forest sticky top-0 z-20 bg-forest text-snow px-4 sm:px-6 pt-[env(safe-area-inset-top,0px)]">
+        <header className="on-forest sticky top-0 z-20 bg-forest text-snow shadow-[0_2px_0_var(--c-forest)] transform-gpu [backface-visibility:hidden] px-4 sm:px-6 pt-[env(safe-area-inset-top,0px)]">
           <div className="max-w-5xl mx-auto h-14 lg:h-16 flex items-center justify-between">
             <button onClick={() => go('dashboard')} className="lg:hidden cursor-pointer">
               <Logo compact />
