@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   HelpCircle,
-  LayoutDashboard,
+  House,
   LogOut,
   Menu,
   Moon,
@@ -65,7 +65,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Início', icon: LayoutDashboard, desc: 'Próxima pelada e resumo' },
+  { id: 'dashboard', label: 'Início', icon: House, desc: 'Próxima pelada e resumo' },
   { id: 'hoje', label: 'Pelada', icon: Swords, desc: 'Presença, times e jogos' },
   { id: 'jogadores', label: 'Jogadores', icon: Users, desc: 'Lista do baba e níveis' },
   { id: 'ranking', label: 'Ranking', icon: Trophy, desc: 'Artilharia e classificação' },
@@ -96,7 +96,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     logout,
     toasts,
     dismissToast,
-    pushToast,
     runAction,
     activePelada,
   } = useBaba();
@@ -108,7 +107,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
   const cycleTheme = () => {
     const next: ThemePref = themePref === 'light' ? 'dark' : themePref === 'dark' ? 'auto' : 'light';
     setThemePref(next);
-    pushToast(`Tema: ${THEME_LABEL[next]}`, next === 'auto' ? 'Segue o modo do celular' : undefined);
   };
   const [helpOpen, setHelpOpen] = useState(() => {
     try {

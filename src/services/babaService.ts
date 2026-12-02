@@ -29,7 +29,7 @@ import {
   type DocumentReference,
 } from 'firebase/firestore';
 import { BRAND } from '../brand';
-import { getDownloadURL, ref, uploadString } from 'firebase/storage';
+import { deleteObject, getDownloadURL, ref, uploadString } from 'firebase/storage';
 import {
   DEFAULT_SKILL,
   MAX_LINES,
@@ -206,6 +206,15 @@ async function uploadImageIfDataUrl(storagePath: string, maybeDataUrl: string): 
     return await getDownloadURL(storageRef);
   } catch {
     return maybeDataUrl;
+  }
+}
+
+async function deleteStoredImage(storagePath: string): Promise<void> {
+  if (import.meta.env.VITE_FIREBASE_USE_STORAGE !== 'true') return;
+  try {
+    await deleteObject(ref(getFirebaseServices().storage, storagePath));
+  } catch {
+    // O arquivo pode não existir quando a capa estava salva no Firestore.
   }
 }
 
@@ -971,6 +980,28 @@ export const babaService = {
     );
   },
 
+  /** Define ou remove a foto de capa exibida no cabeçalho da pelada. */
+  async setPeladaCover(peladaId: string, image: string | null): Promise<void> {
+    requireAdmin();
+    return guard(async () => {
+      getPelada(peladaId);
+      if (image !== null) {
+        if (!image.startsWith('data:image/') || image.startsWith('data:image/svg')) {
+          fail('Escolha uma imagem válida para a capa.');
+        }
+        if (image.length > 950_000) fail('Imagem muito grande. Escolha uma foto menor.');
+      }
+
+      const storagePath = `peladas/${peladaId}/cover.jpg`;
+      if (image === null) await deleteStoredImage(storagePath);
+      const coverPhotoUrl = image === null ? null : await uploadImageIfDataUrl(storagePath, image);
+      await updateDoc(doc(db(), 'peladas', peladaId), {
+        coverPhotoUrl,
+        updatedAt: nowIso(),
+      });
+    });
+  },
+
   /** Admin marca a presença de qualquer jogador. */
   async setPlayerPresence(peladaId: string, playerId: string, status: PresenceStatus): Promise<void> {
     requireAdmin();
@@ -1302,6 +1333,7 @@ export const babaService = {
         const qs = await getDocs(query(collection(fdb, col), where('peladaId', '==', peladaId)));
         qs.docs.forEach((d) => refs.push(d.ref));
       }
+      await deleteStoredImage(`peladas/${peladaId}/cover.jpg`);
       refs.push(doc(fdb, 'peladas', peladaId));
       await commitInChunks(refs.map((r) => (b) => b.delete(r)));
     });

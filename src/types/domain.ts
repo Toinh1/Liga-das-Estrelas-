@@ -134,6 +134,8 @@ export interface Pelada {
   votingStatus: VotingStatus;
   allowPlayerUploads: boolean;
   seasonId?: string;
+  /** Foto exibida no cabeçalho da pelada; separada da foto oficial da galeria. */
+  coverPhotoUrl?: string;
   officialPhotoId?: string;
   championLineId?: string;
   createdAt: string;

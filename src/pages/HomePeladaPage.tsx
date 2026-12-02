@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CalendarDays, Clock, MapPin, PlusCircle, RotateCcw, Trash2, Trophy, Vote } from 'lucide-react';
 import { GoalsPanel } from '../components/pelada/GoalsPanel';
 import { MatchesPanel } from '../components/pelada/MatchesPanel';
+import { PeladaCoverEditor } from '../components/pelada/PeladaCoverEditor';
 import { PresencePanel } from '../components/pelada/PresencePanel';
 import { TeamsPanel } from '../components/pelada/TeamsPanel';
 import { NextStepHint, PeladaStepper, getPeladaProgress, type PeladaStepId } from '../components/pelada/PeladaSteps';
@@ -98,8 +99,19 @@ export const HomePeladaPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* CABEÇALHO DA PELADA: faixa verde-floresta com as etapas embaixo, como a página de uma partida */}
-      <header className="on-forest -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-4 sm:pt-6 bg-forest text-snow lg:mx-0 lg:mt-0 lg:rounded-2xl lg:px-6 lg:pt-6">
-        <div className="flex items-start justify-between gap-3">
+      <header className="on-forest relative overflow-hidden -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-4 sm:pt-6 bg-forest text-snow lg:mx-0 lg:mt-0 lg:rounded-2xl lg:px-6 lg:pt-6">
+        {pelada.coverPhotoUrl && (
+          <>
+            <img
+              src={pelada.coverPhotoUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#10251a]/75 via-[#193b2a]/80 to-[#193b2a]" />
+          </>
+        )}
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-snow/10 text-xs font-medium text-snow/90">
@@ -126,6 +138,7 @@ export const HomePeladaPage: React.FC = () => {
 
           <div className="flex flex-col items-end gap-3 shrink-0">
             <div className="flex items-center gap-1.5">
+              {isAdmin && <PeladaCoverEditor pelada={pelada} />}
               {!isFinished && pelada.votingStatus === 'open' && (
                 <button
                   onClick={() => setActiveSection('votacoes')}
@@ -160,7 +173,9 @@ export const HomePeladaPage: React.FC = () => {
           </div>
         </div>
 
-        <PeladaStepper value={subTab} onChange={setSubTab} progress={progress} />
+        <div className="relative z-10">
+          <PeladaStepper value={subTab} onChange={setSubTab} progress={progress} />
+        </div>
       </header>
 
       {activePelada && pelada.id !== activePelada.id && (

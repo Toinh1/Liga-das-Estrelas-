@@ -48,6 +48,7 @@ export function normalizePelada(raw: Raw): Pelada {
     presentPlayerIds: arr<string>(raw.presentPlayerIds),
     votingStatus: raw.votingStatus || 'not_started',
     allowPlayerUploads: raw.allowPlayerUploads !== false,
+    coverPhotoUrl: typeof raw.coverPhotoUrl === 'string' ? raw.coverPhotoUrl : undefined,
   };
 }
 
