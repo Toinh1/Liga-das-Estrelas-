@@ -7,22 +7,22 @@ import { BRAND, brandAsset } from '../brand';
 import { SKILL_MAX, type Player, type Season } from '../types/domain';
 import { formatMonthKey, type PeriodFilter } from '../utils/statsEngine';
 
-export const cardClass = 'rounded-2xl bg-surface shadow-card border border-white/[0.06]';
+export const cardClass = 'rounded-xl bg-surface shadow-card border border-line';
 export const inputClass =
-  'w-full px-3.5 py-3 rounded-xl bg-surface-2 border border-white/[0.08] text-sm text-white focus:outline-none focus:border-lime-400 focus:ring-4 focus:ring-lime-400/15 transition';
+  'w-full px-3.5 py-2.5 rounded-lg bg-surface border border-line text-sm text-white hover:border-slate-700 focus:outline-none focus:border-lime-400 focus:ring-3 focus:ring-lime-400/15 transition';
 export const primaryBtn =
-  'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-500 active:scale-[0.98] text-slate-950 font-bold text-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1.5 px-4 min-h-11 py-2.5 rounded-lg bg-lime-400 hover:bg-lime-500 active:bg-lime-500 text-slate-950 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed';
 export const ghostBtn =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-2 border border-white/[0.1] shadow-card text-sm font-semibold text-slate-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-2 border border-line text-sm font-semibold text-slate-200 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed';
 
 export const PageHeader: React.FC<{
   title: string;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
 }> = ({ title, subtitle, actions }) => (
-  <div className="pt-1 pb-1 flex flex-wrap items-end justify-between gap-3">
+  <div className="pt-0.5 flex flex-wrap items-end justify-between gap-3">
     <div className="min-w-0">
-      <h1 className="text-[28px] sm:text-3xl text-white">{title}</h1>
+      <h1 className="text-2xl sm:text-[28px] text-white">{title}</h1>
       {subtitle && <p className="text-sm text-slate-400 mt-1">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -40,7 +40,7 @@ export function SegmentedTabs<T extends string>({
 }) {
   return (
     <div
-      className="grid gap-1 p-1 rounded-xl bg-surface-3 border border-white/[0.04]"
+      className="grid border-b border-line"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       role="tablist"
     >
@@ -50,8 +50,8 @@ export function SegmentedTabs<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`py-2 px-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition cursor-pointer truncate ${
-            value === o.id ? 'bg-surface text-white shadow-card' : 'text-slate-400 hover:text-white'
+          className={`-mb-px py-2.5 px-0.5 text-[13px] font-semibold transition-colors cursor-pointer truncate border-b-2 ${
+            value === o.id ? 'text-lime-400 border-lime-400' : 'text-slate-400 border-transparent hover:text-white'
           }`}
         >
           {o.label}
@@ -71,15 +71,15 @@ export function ChipGroup<T extends string>({
   options: { id: T; label: React.ReactNode }[];
 }) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
       {options.map((o) => (
         <button
           key={o.id}
           onClick={() => onChange(o.id)}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border transition-colors cursor-pointer ${
             value === o.id
-              ? 'bg-lime-400/15 text-lime-400 border border-lime-400/40'
-              : 'bg-surface shadow-card text-slate-400 border border-white/[0.06] hover:text-white'
+              ? 'bg-lime-400/10 text-lime-400 border-lime-400/40'
+              : 'bg-surface text-slate-300 border-line hover:text-white hover:border-slate-700'
           }`}
         >
           {o.label}
@@ -105,9 +105,9 @@ export const StatTile: React.FC<{
     slate: 'text-slate-300',
   }[tone];
   return (
-    <div className="p-3 rounded-xl bg-surface-2 border border-white/5 text-center" title={hint}>
-      <div className={`font-display font-bold text-2xl leading-none ${color}`}>{value}</div>
-      <div className="text-[11px] text-slate-400 mt-1">{label}</div>
+    <div className="py-3 px-2 rounded-lg bg-surface-2 text-center" title={hint}>
+      <div className={`font-display font-bold text-xl leading-none tabular-nums ${color}`}>{value}</div>
+      <div className="text-[11px] text-slate-400 mt-1.5">{label}</div>
     </div>
   );
 };
@@ -118,9 +118,9 @@ export const EmptyState: React.FC<{ icon?: React.ReactNode; title: string; text?
   text,
   action,
 }) => (
-  <div className={`${cardClass} p-10 text-center space-y-2.5`}>
+  <div className={`${cardClass} px-6 py-10 text-center space-y-2`}>
     {icon && <div className="flex justify-center text-slate-600">{icon}</div>}
-    <div className="text-sm font-bold text-white">{title}</div>
+    <div className="text-sm font-semibold text-white">{title}</div>
     {text && <p className="text-xs text-slate-400 max-w-sm mx-auto">{text}</p>}
     {action && <div className="pt-1">{action}</div>}
   </div>
@@ -140,7 +140,7 @@ export const PlayerAvatar: React.FC<{ player?: Player; size?: number; className?
       <span
         role="img"
         aria-label={label}
-        className={`rounded-full shrink-0 inline-flex items-center justify-center bg-lime-400/12 text-lime-300 font-bold select-none ${className}`}
+        className={`rounded-full shrink-0 inline-flex items-center justify-center bg-lime-400/10 text-lime-300 font-semibold select-none ${className}`}
         style={{ width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.36)) }}
       >
         {initials || '?'}
@@ -175,11 +175,17 @@ export const GkTag: React.FC = () => (
 /** Posição na tabela: 1º ouro, 2º prata, 3º bronze; o resto em cinza. */
 export const PosMark: React.FC<{ pos: number }> = ({ pos }) => (
   <span
-    className={`font-display font-bold text-lg tabular-nums ${
-      pos === 1 ? 'text-yellow-300' : pos === 2 ? 'text-slate-200' : pos === 3 ? 'text-orange-300' : 'text-slate-500'
+    className={`inline-flex w-6 h-6 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${
+      pos === 1
+        ? 'bg-yellow-400/15 text-yellow-400'
+        : pos === 2
+        ? 'bg-surface-3 text-slate-200'
+        : pos === 3
+        ? 'bg-orange-400/15 text-orange-400'
+        : 'text-slate-500'
     }`}
   >
-    {pos}º
+    {pos}
   </span>
 );
 
@@ -190,13 +196,13 @@ export const playerLabel = (p?: Player) => (p ? p.nickname || p.name : 'Jogador 
  * verde mais claro e cada nível seguinte fica mais forte, até o 6 (mais fraco).
  */
 const LEVEL_HEX: Record<number, { bg: string; fg: string }> = {
-  // 1 e 2 em verde-cana (amarelado), clareando para o melhor nível
-  1: { bg: '#DCF08C', fg: '#0B1A07' },
-  2: { bg: '#B8DC3E', fg: '#0B1A07' },
-  3: { bg: '#7FDD62', fg: '#0B1A07' },
-  4: { bg: '#4CBF2C', fg: '#0B1A07' },
-  5: { bg: '#2E8A17', fg: '#FFFFFF' },
-  6: { bg: '#185409', fg: '#FFFFFF' },
+  // Escala sóbria do verde do clube: o nível 1 (melhor) é o mais forte
+  1: { bg: '#193B2A', fg: '#FFFFFF' },
+  2: { bg: '#237A45', fg: '#FFFFFF' },
+  3: { bg: '#4F9468', fg: '#FFFFFF' },
+  4: { bg: '#8DBA9C', fg: '#14281D' },
+  5: { bg: '#C2DBCA', fg: '#14281D' },
+  6: { bg: '#E2ECE5', fg: '#14281D' },
 };
 const levelStyle = (level: number): React.CSSProperties | undefined =>
   LEVEL_HEX[level] ? { backgroundColor: LEVEL_HEX[level].bg, color: LEVEL_HEX[level].fg } : undefined;
@@ -204,7 +210,7 @@ const levelStyle = (level: number): React.CSSProperties | undefined =>
 /** Selo do nível técnico (1 = melhor, 6 = mais fraco). */
 export const LevelBadge: React.FC<{ level: number; compact?: boolean }> = ({ level, compact }) => (
   <span
-    className={`${compact ? 'w-4 h-4 text-[9px] rounded' : 'px-1.5 h-5 text-[10px] rounded-md'} inline-flex items-center justify-center font-black ${
+    className={`${compact ? 'w-4 h-4 text-[9px] rounded' : 'px-1.5 h-5 text-[10px] rounded'} inline-flex items-center justify-center font-bold tabular-nums outline outline-1 -outline-offset-1 outline-white/10 ${
       LEVEL_HEX[level] ? '' : 'bg-white/10 text-slate-300'
     }`}
     style={levelStyle(level)}
@@ -243,8 +249,8 @@ export const SkillMeter: React.FC<{
             aria-checked={selected}
             onClick={() => onChange(level)}
             title={level === 1 ? 'Nível 1 — melhor' : level === SKILL_MAX ? `Nível ${level} — mais fraco` : `Nível ${level}`}
-            className={`${box} rounded-lg flex items-center justify-center font-extrabold transition cursor-pointer ${
-              selected ? (size === 'lg' ? 'shadow ring-2 ring-white/30' : 'scale-110 shadow') : 'bg-white/[0.07] text-slate-400 hover:text-white'
+            className={`${box} rounded-lg flex items-center justify-center font-bold tabular-nums transition-colors cursor-pointer ${
+              selected ? 'ring-2 ring-offset-2 ring-offset-surface ring-lime-400/40 outline outline-1 -outline-offset-1 outline-white/10' : 'bg-surface-2 border border-line text-slate-400 hover:text-white'
             }`}
             style={selected ? levelStyle(level) : undefined}
           >
@@ -276,21 +282,24 @@ export const Modal: React.FC<{
   }, []);
   return (
   <div
-    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 sm:p-4 overscroll-none"
+    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0d1511]/50 sm:p-4 overscroll-none"
     onClick={onClose}
   >
     <div
-      className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-surface border border-white/[0.06] shadow-2xl animate-fade-in`}
+      className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-surface border border-line shadow-pop animate-fade-in`}
       onClick={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between shrink-0">
-        <h2 className="text-lg font-display text-white">{title}</h2>
+      <div className="sm:hidden pt-2 flex justify-center shrink-0" aria-hidden>
+        <span className="w-9 h-1 rounded-full bg-slate-700" />
+      </div>
+      <div className="px-5 pt-2.5 pb-3.5 sm:pt-4 border-b border-line flex items-center justify-between shrink-0">
+        <h2 className="text-[17px] font-semibold text-white">{title}</h2>
         <button
           onClick={onClose}
-          className="-mr-1.5 w-9 h-9 inline-flex items-center justify-center rounded-full bg-surface-2 text-slate-400 hover:text-white cursor-pointer transition"
+          className="-mr-1.5 w-9 h-9 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-surface-2 cursor-pointer transition-colors"
           aria-label="Fechar"
         >
           <X className="w-[18px] h-[18px]" />
@@ -339,7 +348,7 @@ export const PeriodSelect: React.FC<{
   <select
     value={periodKey(value)}
     onChange={(e) => onChange(parsePeriodKey(e.target.value))}
-    className="px-3 py-2 rounded-xl bg-surface shadow-card border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer max-w-full"
+    className="h-10 pl-3.5 rounded-lg bg-surface border border-line text-sm font-medium text-white hover:border-slate-700 focus:outline-none focus:border-lime-400 cursor-pointer max-w-full transition-colors"
     aria-label="Período"
   >
     <option value="all">Todo o histórico</option>
@@ -396,7 +405,7 @@ export const IconTile: React.FC<{ icon: React.ElementType; tone?: TileTone; size
   size = 'md',
 }) => (
   <div
-    className={`${size === 'md' ? 'w-10 h-10 rounded-xl' : 'w-8 h-8 rounded-lg'} flex items-center justify-center shrink-0 bg-white/[0.05] border border-white/[0.06] ${TILE_TONES[tone]}`}
+    className={`${size === 'md' ? 'w-10 h-10 rounded-lg' : 'w-8 h-8 rounded-md'} flex items-center justify-center shrink-0 bg-surface-2 ${TILE_TONES[tone]}`}
   >
     <Icon className={size === 'md' ? 'w-5 h-5' : 'w-4 h-4'} />
   </div>
@@ -408,8 +417,8 @@ export const InfoChip: React.FC<{ icon?: React.ElementType; children: React.Reac
   tone = 'default',
 }) => (
   <span
-    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap ${
-      tone === 'lime' ? 'bg-lime-400/15 text-lime-300' : 'bg-white/[0.06] text-slate-300'
+    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+      tone === 'lime' ? 'bg-lime-400/10 text-lime-300' : 'bg-surface-2 text-slate-300'
     }`}
   >
     {Icon && <Icon className="w-3.5 h-3.5 opacity-80" />}
@@ -419,10 +428,10 @@ export const InfoChip: React.FC<{ icon?: React.ElementType; children: React.Reac
 
 /** Placar em caixinhas: [3] : [1] */
 export const ScoreBox: React.FC<{ home: number; away: number }> = ({ home, away }) => (
-  <div className="flex items-center gap-1 shrink-0 font-display font-bold text-base text-white">
-    <span className="w-7 h-7 rounded-lg bg-white/[0.07] border border-white/10 flex items-center justify-center">{home}</span>
-    <span className="text-slate-500">:</span>
-    <span className="w-7 h-7 rounded-lg bg-white/[0.07] border border-white/10 flex items-center justify-center">{away}</span>
+  <div className="flex items-center gap-1 shrink-0 font-display font-bold text-[15px] text-white tabular-nums">
+    <span className="w-7 h-7 rounded-md bg-surface-2 flex items-center justify-center">{home}</span>
+    <span className="text-slate-500">–</span>
+    <span className="w-7 h-7 rounded-md bg-surface-2 flex items-center justify-center">{away}</span>
   </div>
 );
 
@@ -459,14 +468,14 @@ export const SessionCard: React.FC<{
       )}
     </>
   );
-  const cls = 'w-full text-left rounded-2xl bg-surface shadow-card border border-white/[0.07] p-3.5 transition';
+  const cls = 'w-full text-left rounded-xl bg-surface shadow-card border border-line p-3.5 transition-colors';
   return onClick ? (
     <div
       role="button"
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onClick()}
-      className={`${cls} hover:border-lime-400/30 hover:bg-surface-2 cursor-pointer`}
+      className={`${cls} hover:border-slate-700 cursor-pointer`}
     >
       {body}
     </div>
@@ -513,15 +522,15 @@ export function PillTabs<T extends string>({
   options: { id: T; label: React.ReactNode }[];
 }) {
   return (
-    <div className="flex p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]" role="tablist">
+    <div className="flex border-b border-line" role="tablist">
       {options.map((o) => (
         <button
           key={o.id}
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer ${
-            value === o.id ? 'bg-lime-400 text-slate-950' : 'text-slate-400 hover:text-white'
+          className={`flex-1 -mb-px py-2.5 px-3 text-[13px] font-semibold border-b-2 transition-colors cursor-pointer ${
+            value === o.id ? 'text-lime-400 border-lime-400' : 'text-slate-400 border-transparent hover:text-white'
           }`}
         >
           {o.label}
@@ -560,9 +569,9 @@ export const BrandLogo: React.FC<{ size?: number; className?: string }> = ({ siz
   />
 );
 
-/** Nome no estilo do logo: 1ª parte prateada + 2ª parte verde-neon, itálico e pesado. */
+/** Nome da marca: 1ª parte na cor do texto + 2ª parte no verde do clube. */
 export const BrandWordmark: React.FC<{ className?: string }> = ({ className = 'text-base' }) => (
-  <span className={`font-brand font-extrabold uppercase tracking-[0.02em] leading-none ${className}`}>
+  <span className={`font-brand font-bold tracking-[-0.02em] leading-none ${className}`}>
     <span className="text-chrome whitespace-pre">{BRAND.wordmark[0]}</span>
     <span className="text-neon">{BRAND.wordmark[1]}</span>
   </span>

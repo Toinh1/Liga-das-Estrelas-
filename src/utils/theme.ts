@@ -1,5 +1,5 @@
 /**
- * Tema do app escolhido pela pessoa: automático (segue o celular), claro ou escuro.
+ * Tema do app escolhido pela pessoa: claro (padrão), escuro ou automático (segue o celular).
  * Fica salvo neste aparelho. O index.html aplica a escolha antes de desenhar a
  * página, para não piscar a cor errada ao abrir.
  */
@@ -18,9 +18,9 @@ export const THEME_LABEL: Record<ThemePref, string> = {
 export function loadThemePref(): ThemePref {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'auto';
+    return v === 'auto' || v === 'dark' ? v : 'light';
   } catch {
-    return 'auto';
+    return 'light';
   }
 }
 
@@ -30,10 +30,11 @@ const systemDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').mat
 export function applyThemePref(pref: ThemePref) {
   const root = document.documentElement;
   if (pref === 'auto') root.removeAttribute('data-theme');
+  // Claro é o padrão: só "auto" deixa o celular decidir
   else root.setAttribute('data-theme', pref);
   const dark = pref === 'dark' || (pref === 'auto' && systemDark());
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    m.setAttribute('content', dark ? '#151916' : '#ffffff');
+    m.setAttribute('content', dark ? '#10251a' : '#193b2a');
     m.removeAttribute('media');
   });
 }
@@ -44,7 +45,7 @@ export function useThemePref(): [ThemePref, (p: ThemePref) => void] {
   useEffect(() => {
     applyThemePref(pref);
     try {
-      if (pref === 'auto') localStorage.removeItem(KEY);
+      if (pref === 'light') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, pref);
     } catch {
       /* armazenamento indisponível: vale só nesta sessão */

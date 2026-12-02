@@ -78,7 +78,7 @@ export const AwardsPage: React.FC = () => {
             <select
               value={periodKey}
               onChange={(e) => setPeriodKey(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-surface shadow-card border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-lime-400 cursor-pointer"
+              className="h-10 pl-3.5 rounded-lg bg-surface border border-line text-sm font-medium text-white hover:border-slate-700 focus:outline-none focus:border-lime-400 cursor-pointer transition-colors"
               aria-label="Período da premiação"
             >
               {snapshot.seasons.length > 0 && (
@@ -117,7 +117,7 @@ export const AwardsPage: React.FC = () => {
               const winners = a.winnerPlayerIds.map((id) => playerMap.get(id)).filter(Boolean);
               return (
                 <div key={a.id} className={`${cardClass} ${style.ring} p-5 gold-ceremony-bg flex flex-col items-center text-center gap-2.5 animate-fade-in`}>
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide ${style.color}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold ${style.color}`}>
                     <Icon className="w-4 h-4" /> {a.title}
                   </span>
                   {winners.length > 0 ? (
@@ -157,7 +157,7 @@ export const AwardsPage: React.FC = () => {
                           'Revelação definida!'
                         )
                       }
-                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-surface-2 border border-white/10 text-xs text-white cursor-pointer"
+                      className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-surface-2 border border-line text-xs text-white cursor-pointer"
                       aria-label="Escolher revelação"
                     >
                       <option value="">Escolher revelação…</option>
@@ -182,13 +182,13 @@ export const AwardsPage: React.FC = () => {
 
       {/* DESTAQUES POR PELADA (votação + artilharia) */}
       <div className={`${cardClass} overflow-hidden`}>
-        <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.06] text-sm font-bold text-white">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-line text-sm font-bold text-white">
           Destaques de cada pelada
         </div>
         {finishedPeladas.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-500">Nenhuma pelada encerrada ainda.</div>
         ) : (
-          <div className="divide-y divide-white/[0.05]">
+          <div className="divide-y divide-line">
             {finishedPeladas.map((p) => {
               const awards = snapshot.awards.filter((a) => a.peladaId === p.id);
               return (

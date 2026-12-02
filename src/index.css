@@ -1,19 +1,40 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Visual do app: o padrão dos apps de esporte, bem acabado.
-   Segue o modo do celular: claro (fundo cinza-claro, cartões
-   brancos) ou escuro (fundo grafite, cartões grafite).
+   Visual do app: produto esportivo limpo (linha SofaScore/FotMob),
+   com a faixa verde-floresta do clube no topo e cartões brancos.
+   Claro é o padrão; o escuro (botão de tema) é verde-floresta
+   sóbrio, sem neon.
 
    Todas as cores do Tailwind usadas no app apontam para variáveis
    que trocam sozinhas entre claro e escuro. "white" é a cor do
-   texto principal (quase preto no claro, branco no escuro); use
-   "snow" quando precisar de branco de verdade (texto sobre foto).
+   texto principal (quase preto no claro, claro no escuro); use
+   "snow" quando precisar de branco de verdade (texto sobre foto
+   ou sobre a faixa verde).
    ============================================================ */
+
+/* Inter servida pelo próprio app (funciona offline no PWA) */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme inline {
-  --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
-  --font-display: 'Barlow', system-ui, sans-serif;
-  --font-brand: 'Barlow Condensed', 'Barlow', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-brand: 'Inter', system-ui, sans-serif;
 
   /* Superfícies */
   --color-app: var(--c-app);
@@ -21,8 +42,13 @@
   --color-surface-2: var(--c-surface-2);
   --color-surface-3: var(--c-surface-3);
   --color-snow: #ffffff;
+  /* Faixa verde-floresta do topo e do cartão-herói */
+  --color-forest: var(--c-forest);
+  --color-forest-2: var(--c-forest-2);
+  --color-line: var(--c-line);
   --shadow-card: var(--c-card-shadow);
   --shadow-float: var(--c-float-shadow);
+  --shadow-pop: var(--c-pop-shadow);
 
   /* Texto principal (antes: branco fixo) */
   --color-white: var(--c-ink);
@@ -73,167 +99,184 @@
   --color-orange-400: var(--o-400);
   --color-orange-500: var(--o-500);
 
-  /* Cantos arredondados, como nos apps de esporte */
+  /* Cantos: discretos, como nos apps de placar */
+  --radius-md: 0.5rem;
   --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.25rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+
+  /* Inter fica pesada demais em 800/900: os pesos fortes ficam contidos */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 760;
 }
 
 /* ---------------- Claro (padrão) ---------------- */
 :root {
   color-scheme: light;
-  --c-app: #f2f4f3;
+  --c-app: #f5f7f5;
   --c-surface: #ffffff;
-  --c-surface-2: #f2f5f3;
-  --c-surface-3: #e8ece9;
-  --c-card-shadow: 0 1px 2px rgba(17, 26, 21, 0.05), 0 4px 14px rgba(17, 26, 21, 0.05);
-  --c-float-shadow: 0 -1px 0 rgba(17, 26, 21, 0.06), 0 -6px 20px rgba(17, 26, 21, 0.06);
-  --c-ink: #111a15;
+  --c-surface-2: #f3f5f3;
+  --c-surface-3: #eceeec;
+  --c-forest: #193b2a;
+  --c-forest-2: #214a35;
+  --c-line: #e7ebe7;
+  --c-card-shadow: 0 1px 2px rgba(25, 59, 42, 0.04);
+  --c-float-shadow: 0 -1px 0 #e7ebe7;
+  --c-pop-shadow: 0 2px 6px rgba(25, 59, 42, 0.06), 0 12px 32px rgba(25, 59, 42, 0.12);
+  --c-ink: #252b28;
 
-  --s-100: #1a231d;
-  --s-200: #26302a;
-  --s-300: #3b463f;
-  --s-400: #56615a;
-  --s-500: #69736c;
-  --s-600: #78827b;
-  --s-700: #bcc4bf;
-  --s-800: #dfe5e1;
-  --s-900: #eef2ef;
+  --s-100: #252b28;
+  --s-200: #323936;
+  --s-300: #4a514d;
+  --s-400: #6b726e;
+  --s-500: #737a75;
+  --s-600: #9ba19d;
+  --s-700: #c8cdc9;
+  --s-800: #e7ebe7;
+  --s-900: #f0f3f0;
   --s-950: #ffffff;
 
-  --g-200: #145c2e;
-  --g-300: #157236;
-  --g-400: #147a38;
-  --g-500: #0f6a30;
+  --g-200: #193b2a;
+  --g-300: #1f6b3d;
+  --g-400: #237a45;
+  --g-500: #1c6739;
 
   --y-100: #5a4206;
   --y-200: #6c4f08;
   --y-300: #85630c;
-  --y-400: #a9790f;
+  --y-400: #a27612;
   --y-500: #8f660c;
 
-  --b-100: #0d4250;
-  --b-200: #115468;
-  --b-300: #17687c;
-  --b-400: #1f7a8e;
-  --b-500: #2a8a9e;
+  --b-100: #163f52;
+  --b-200: #1c4f66;
+  --b-300: #285f78;
+  --b-400: #336f88;
+  --b-500: #3f7f97;
 
   --r-100: #6c1b10;
   --r-200: #8a2415;
   --r-300: #a42f1d;
-  --r-400: #b93a26;
+  --r-400: #b43a27;
   --r-500: #c4482f;
-  --r-950: #fdece8;
+  --r-950: #fdeeea;
 
   --o-300: #87512a;
   --o-400: #995c31;
   --o-500: #a96f45;
 }
 
-/* ---------------- Escuro: celular no modo escuro (sem escolha no app) ---------------- */
+/* Escuro: verde-floresta sóbrio, sem neon */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --c-app: #0c0f0d;
-    --c-surface: #151916;
-    --c-surface-2: #1d221e;
-    --c-surface-3: #101311;
-    --c-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
-    --c-float-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
-    --c-ink: #f3f6f2;
+    --c-app: #0d1511;
+    --c-surface: #142019;
+    --c-surface-2: #1a281f;
+    --c-surface-3: #101a14;
+    --c-forest: #10251a;
+    --c-forest-2: #183224;
+    --c-line: #233228;
+    --c-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    --c-float-shadow: 0 -1px 0 #233228;
+    --c-pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --c-ink: #e9eeeb;
 
-    --s-100: #eef1ec;
-    --s-200: #dde2da;
-    --s-300: #bfc6bb;
-    --s-400: #9aa296;
-    --s-500: #7f877b;
-    --s-600: #5b6258;
-    --s-700: #3f453d;
-    --s-800: #272b26;
-    --s-900: #181b17;
-    --s-950: #0b0d0a;
+    --s-100: #e9eeeb;
+    --s-200: #d6ddd8;
+    --s-300: #b7c0ba;
+    --s-400: #97a19a;
+    --s-500: #7c867f;
+    --s-600: #5d675f;
+    --s-700: #3a463e;
+    --s-800: #26332b;
+    --s-900: #18231c;
+    --s-950: #0b120e;
 
-    --g-200: #c4edb3;
-    --g-300: #78db5a;
-    --g-400: #52cc33;
-    --g-500: #3fae22;
+    --g-200: #b9dcc6;
+    --g-300: #7cbd94;
+    --g-400: #5aa77a;
+    --g-500: #4a9469;
 
-    --y-100: #f7ecd0;
-    --y-200: #f3dfa6;
-    --y-300: #e9c357;
-    --y-400: #d9a92a;
-    --y-500: #b88a1c;
+    --y-100: #f4ead2;
+    --y-200: #ecdcae;
+    --y-300: #dcbf6e;
+    --y-400: #c9a447;
+    --y-500: #a9873a;
 
-    --b-100: #e1eef0;
-    --b-200: #bcdbe0;
-    --b-300: #8ec3cc;
-    --b-400: #62a8b5;
-    --b-500: #468b98;
+    --b-100: #dfeaee;
+    --b-200: #bdd3dc;
+    --b-300: #93b6c4;
+    --b-400: #7099aa;
+    --b-500: #5a8191;
 
-    --r-100: #f8e1dc;
-    --r-200: #f1c0b6;
-    --r-300: #e8978a;
-    --r-400: #dc6f60;
-    --r-500: #c8513f;
-    --r-950: #2a110d;
+    --r-100: #f6e0db;
+    --r-200: #ecbdb3;
+    --r-300: #de9386;
+    --r-400: #cf7363;
+    --r-500: #b95a49;
+    --r-950: #2a130f;
 
-    --o-300: #d9a57e;
-    --o-400: #c78b5e;
-    --o-500: #a96f45;
+    --o-300: #d3a582;
+    --o-400: #bf8b64;
+    --o-500: #a2714d;
   }
 }
 
 /* Escuro escolhido no app, e trechos sempre escuros (foto em tela cheia, cerimônia) */
 :root[data-theme='dark'],
 .theme-dark {
-    color-scheme: dark;
-    --c-app: #0c0f0d;
-    --c-surface: #151916;
-    --c-surface-2: #1d221e;
-    --c-surface-3: #101311;
-    --c-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
-    --c-float-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
-    --c-ink: #f3f6f2;
+  color-scheme: dark;
+  --c-app: #0d1511;
+  --c-surface: #142019;
+  --c-surface-2: #1a281f;
+  --c-surface-3: #101a14;
+  --c-forest: #10251a;
+  --c-forest-2: #183224;
+  --c-line: #233228;
+  --c-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  --c-float-shadow: 0 -1px 0 #233228;
+  --c-pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --c-ink: #e9eeeb;
 
-    --s-100: #eef1ec;
-    --s-200: #dde2da;
-    --s-300: #bfc6bb;
-    --s-400: #9aa296;
-    --s-500: #7f877b;
-    --s-600: #5b6258;
-    --s-700: #3f453d;
-    --s-800: #272b26;
-    --s-900: #181b17;
-    --s-950: #0b0d0a;
+  --s-100: #e9eeeb;
+  --s-200: #d6ddd8;
+  --s-300: #b7c0ba;
+  --s-400: #97a19a;
+  --s-500: #7c867f;
+  --s-600: #5d675f;
+  --s-700: #3a463e;
+  --s-800: #26332b;
+  --s-900: #18231c;
+  --s-950: #0b120e;
 
-    --g-200: #c4edb3;
-    --g-300: #78db5a;
-    --g-400: #52cc33;
-    --g-500: #3fae22;
+  --g-200: #b9dcc6;
+  --g-300: #7cbd94;
+  --g-400: #5aa77a;
+  --g-500: #4a9469;
 
-    --y-100: #f7ecd0;
-    --y-200: #f3dfa6;
-    --y-300: #e9c357;
-    --y-400: #d9a92a;
-    --y-500: #b88a1c;
+  --y-100: #f4ead2;
+  --y-200: #ecdcae;
+  --y-300: #dcbf6e;
+  --y-400: #c9a447;
+  --y-500: #a9873a;
 
-    --b-100: #e1eef0;
-    --b-200: #bcdbe0;
-    --b-300: #8ec3cc;
-    --b-400: #62a8b5;
-    --b-500: #468b98;
+  --b-100: #dfeaee;
+  --b-200: #bdd3dc;
+  --b-300: #93b6c4;
+  --b-400: #7099aa;
+  --b-500: #5a8191;
 
-    --r-100: #f8e1dc;
-    --r-200: #f1c0b6;
-    --r-300: #e8978a;
-    --r-400: #dc6f60;
-    --r-500: #c8513f;
-    --r-950: #2a110d;
+  --r-100: #f6e0db;
+  --r-200: #ecbdb3;
+  --r-300: #de9386;
+  --r-400: #cf7363;
+  --r-500: #b95a49;
+  --r-950: #2a130f;
 
-    --o-300: #d9a57e;
-    --o-400: #c78b5e;
-    --o-500: #a96f45;
+  --o-300: #d3a582;
+  --o-400: #bf8b64;
+  --o-500: #a2714d;
   color: var(--c-ink);
 }
 
@@ -242,16 +285,20 @@
     font-family: var(--font-sans);
     background-color: var(--c-app);
     color: var(--c-ink);
-    overflow-x: hidden;
+    /* "clip" (e não "hidden"): no iPhone, hidden faz a barra fixa tremer na rolagem */
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     /* Números alinhados em placares, tabelas e estatísticas */
     font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: var(--g-400);
-    color: var(--s-950);
+    background: color-mix(in srgb, var(--g-400) 22%, transparent);
+    color: var(--c-ink);
   }
 
   :focus-visible {
@@ -273,26 +320,41 @@
     color: var(--s-500);
   }
 
+  /* Selects com a mesma seta discreta em todo o app */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23858c87' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 14px;
+    padding-right: 2.25rem !important;
+  }
+  select option {
+    background-color: var(--c-surface);
+    color: var(--c-ink);
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   h1 {
-    font-weight: 800;
-    line-height: 1.1;
+    font-weight: 700;
+    line-height: 1.15;
   }
   h2, h3 {
-    font-weight: 800;
+    font-weight: 650;
   }
   .font-display {
-    font-weight: 800;
+    font-weight: 700;
   }
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -357,6 +419,7 @@
 ::-webkit-scrollbar-thumb {
   background: var(--s-700);
   border-radius: 8px;
+  border: 2px solid var(--c-app);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--s-600);
@@ -376,4 +439,11 @@
 }
 .text-neon {
   color: var(--g-400);
+}
+/* Sobre a faixa verde-floresta */
+.on-forest .text-chrome {
+  color: #ffffff;
+}
+.on-forest .text-neon {
+  color: #8fd3a8;
 }

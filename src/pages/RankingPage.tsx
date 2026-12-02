@@ -154,11 +154,11 @@ export const RankingPage: React.FC = () => {
           <ChipGroup value={metric} onChange={setMetric} options={METRICS.map((m) => ({ id: m.id, label: m.label }))} />
           {isAdmin && (
             <div
-              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border ${
-                editMode ? 'bg-yellow-400/[0.08] border-yellow-400/30' : 'bg-surface shadow-card border-white/[0.07]'
+              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${
+                editMode ? 'bg-amber-400/[0.08] border-amber-400/30' : 'bg-surface border-line'
               }`}
             >
-              <span className="text-[11px] text-slate-300 leading-snug">
+              <span className="text-xs text-slate-400 leading-snug">
                 {editMode
                   ? 'Toque em um jogador para corrigir gols e assistências.'
                   : 'Admin: corrija gols e assistências que ficaram errados.'}
@@ -166,8 +166,8 @@ export const RankingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditMode((v) => !v)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${
-                  editMode ? 'bg-yellow-400 text-slate-950' : 'bg-white/[0.08] text-white'
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  editMode ? 'bg-lime-400 border-lime-400 text-slate-950' : 'bg-surface border-line text-slate-200 hover:bg-surface-2'
                 }`}
               >
                 {editMode ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
@@ -187,19 +187,19 @@ export const RankingPage: React.FC = () => {
           ) : (
             <div className={`${cardClass} overflow-hidden`}>
               <div className="overflow-x-auto">
-                <table className="w-full text-base">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-sm text-slate-500 border-b border-white/[0.05]">
-                      <th className="text-left py-3.5 pl-3 sm:pl-4 pr-1 w-9">#</th>
-                      <th className="text-left py-3.5 px-1.5 sm:px-2">Atleta</th>
-                      <th className="text-center py-3.5 px-1.5 sm:px-2 text-slate-200">{METRICS.find((m) => m.id === metric)!.label}</th>
-                      <th className="text-center py-3.5 px-1.5 sm:px-2" title="Jogos">J</th>
-                      <th className="text-center py-3.5 pl-1.5 pr-3 sm:px-2" title="Gols">G</th>
-                      <th className="hidden sm:table-cell text-center py-3.5 px-2" title="Assistências">A</th>
-                      <th className="hidden sm:table-cell text-center py-3.5 pl-2 pr-4" title="Aproveitamento">%</th>
+                    <tr className="text-xs text-slate-500 bg-surface-2/60">
+                      <th className="text-left py-2.5 pl-3 sm:pl-4 pr-1 w-9 font-medium">#</th>
+                      <th className="text-left py-2.5 px-1.5 sm:px-2 font-medium">Atleta</th>
+                      <th className="text-center py-2.5 px-1.5 sm:px-2 text-slate-300 font-semibold">{METRICS.find((m) => m.id === metric)!.label}</th>
+                      <th className="text-center py-2.5 px-1.5 sm:px-2 font-medium" title="Jogos">J</th>
+                      <th className="text-center py-2.5 pl-1.5 pr-3 sm:px-2 font-medium" title="Gols">G</th>
+                      <th className="hidden sm:table-cell text-center py-2.5 px-2 font-medium" title="Assistências">A</th>
+                      <th className="hidden sm:table-cell text-center py-2.5 pl-2 pr-4 font-medium" title="Aproveitamento">%</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
+                  <tbody className="divide-y divide-line">
                     {ranked.map(({ s, v }, idx) => {
                       const p = playerMap.get(s.playerId);
                       const pos = positions[idx];
@@ -207,16 +207,16 @@ export const RankingPage: React.FC = () => {
                         <tr
                           key={s.playerId}
                           onClick={() => (editMode && isAdmin ? setEditPlayerId(s.playerId) : openPlayerProfile(s.playerId))}
-                          className={`hover:bg-white/[0.03] transition cursor-pointer ${pos === 1 ? 'bg-lime-400/[0.05]' : ''}`}
+                          className="hover:bg-surface-2 transition-colors cursor-pointer"
                         >
-                          <td className="py-4 pl-3 sm:pl-4 pr-1">
+                          <td className="py-3 pl-3 sm:pl-4 pr-1">
                             <PosMark pos={pos} />
                           </td>
-                          <td className="py-4 px-1.5 sm:px-2 max-w-0 w-full">
+                          <td className="py-3 px-1.5 sm:px-2 max-w-0 w-full">
                             <div className="flex items-center gap-3 min-w-0">
-                              <PlayerAvatar player={p} size={40} />
+                              <PlayerAvatar player={p} size={36} />
                               <div className="min-w-0">
-                                <div className="font-bold text-white text-base truncate flex items-center gap-1.5">
+                                <div className="font-semibold text-white text-[15px] truncate flex items-center gap-1.5">
                                   <span className="truncate">{playerLabel(p)}</span>
                                   {editMode && isAdmin && <Pencil className="w-3.5 h-3.5 text-yellow-300 shrink-0" />}
                                 </div>
@@ -224,14 +224,14 @@ export const RankingPage: React.FC = () => {
                               </div>
                             </div>
                           </td>
-                          <td className="py-4 px-1.5 sm:px-2 text-center font-display text-2xl font-bold text-lime-400 whitespace-nowrap">
+                          <td className="py-3 px-1.5 sm:px-2 text-center text-lg font-bold text-white tabular-nums whitespace-nowrap">
                             {v}
                             <span className="text-xs text-slate-500 font-sans font-normal ml-0.5">{unit}</span>
                           </td>
-                          <td className="py-4 px-1.5 sm:px-2 text-center text-slate-300">{s.matchesPlayed}</td>
-                          <td className="py-4 pl-1.5 pr-3 sm:px-2 text-center text-slate-300">{s.goals}</td>
-                          <td className="hidden sm:table-cell py-4 px-2 text-center text-slate-300">{s.assists}</td>
-                          <td className="hidden sm:table-cell py-4 pl-2 pr-4 text-center text-slate-400 text-sm">{s.efficiency}%</td>
+                          <td className="py-3 px-1.5 sm:px-2 text-center text-slate-400 tabular-nums">{s.matchesPlayed}</td>
+                          <td className="py-3 pl-1.5 pr-3 sm:px-2 text-center text-slate-400 tabular-nums">{s.goals}</td>
+                          <td className="hidden sm:table-cell py-3 px-2 text-center text-slate-400 tabular-nums">{s.assists}</td>
+                          <td className="hidden sm:table-cell py-3 pl-2 pr-4 text-center text-slate-400 tabular-nums">{s.efficiency}%</td>
                         </tr>
                       );
                     })}
@@ -259,7 +259,7 @@ export const RankingPage: React.FC = () => {
 
       {/* ==================== HISTÓRICO DE PELADAS ==================== */}
       {tab === 'historico' && (
-        <div className={`${cardClass} divide-y divide-white/[0.05] overflow-hidden`}>
+        <div className={`${cardClass} divide-y divide-line overflow-hidden`}>
           {data.peladas.length === 0 ? (
             <div className="p-10 text-center text-xs text-slate-500">Nenhuma pelada no período.</div>
           ) : (
@@ -414,8 +414,8 @@ export const RankingPage: React.FC = () => {
                       ['Atletas', participants],
                       ['Títulos decididos', seasonPeladas.filter((p) => p.championLineId).length],
                     ].map(([label, value]) => (
-                      <div key={label} className="p-2.5 rounded-2xl bg-surface-2 border border-white/5">
-                        <div className="font-display font-extrabold text-white text-lg">{value}</div>
+                      <div key={label} className="p-2.5 rounded-lg bg-surface-2">
+                        <div className="font-bold text-white text-lg tabular-nums">{value}</div>
                         <div className="text-[10px] text-slate-500">{label}</div>
                       </div>
                     ))}

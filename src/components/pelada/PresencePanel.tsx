@@ -129,7 +129,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
           <button
             disabled={busyAction}
             onClick={() => (groups.reserves.length ? setLeaving(p) : setFor(p.id, 'declined'))}
-            className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-40"
+            className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-surface-2 transition cursor-pointer disabled:opacity-40"
             title="Tirar da lista"
             aria-label={`Tirar ${playerLabel(p)} da lista`}
           >
@@ -168,7 +168,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
         </p>
         <button
           onClick={copyList}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-semibold text-slate-300 hover:text-white hover:border-white/25 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-slate-300 hover:text-white hover:border-white/25 transition cursor-pointer"
           title="Copiar lista para o WhatsApp"
         >
           <ClipboardCopy className="w-3.5 h-3.5" /> Copiar
@@ -182,7 +182,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             <h3 className="text-sm font-semibold text-white">Importar lista do WhatsApp</h3>
             <button
               onClick={() => setImportOpen(false)}
-              className="p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+              className="p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-surface-2 cursor-pointer"
               aria-label="Fechar importação"
             >
               <X className="w-4 h-4" />
@@ -227,16 +227,16 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
 
       {/* LISTA DOS CONFIRMADOS */}
       <section className="space-y-2.5">
-        <h2 className="font-display text-lg text-white leading-none">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">
           Confirmados <span className="text-slate-500">({groups.confirmed.length})</span>
         </h2>
         {groups.confirmed.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-slate-400">
+          <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-slate-400">
             Ninguém na lista ainda.
             {canEdit && ' Use "Importar lista" no rodapé ou confirme os jogadores abaixo.'}
           </div>
         ) : (
-          <ul className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] md:grid md:grid-cols-2 md:divide-y-0">
+          <ul className="rounded-xl bg-surface shadow-card border border-line divide-y divide-line md:grid md:grid-cols-2 md:divide-y-0">
             {groups.confirmed.map((p) => (
               PlayerRow({ p, status: 'confirmed' })
             ))}
@@ -248,17 +248,17 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
       {(groups.reserves.length > 0 || canEdit) && (
         <section className="space-y-2.5">
           <div>
-            <h2 className="font-display text-lg text-white leading-none">
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">
               Suplentes <span className="text-slate-500">({groups.reserves.length})</span>
             </h2>
             <p className="mt-1 text-xs text-slate-400">Se alguém da lista faltar, o 1º suplente entra no lugar.</p>
           </div>
           {groups.reserves.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 px-4 py-5 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-slate-400">
               Nenhum suplente. Use o botão "Suplente" em "Adicionar jogador à lista" ou escreva "Suplentes:" na lista importada.
             </div>
           ) : (
-            <ol className="rounded-xl bg-surface shadow-card border border-sky-400/20 divide-y divide-white/[0.06]">
+            <ol className="rounded-xl bg-surface shadow-card border border-sky-400/20 divide-y divide-line">
               {groups.reserves.map((p, i) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 px-3.5 py-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -284,7 +284,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
                             babaService.setReserves(pelada.id, (pelada.reservePlayerIds ?? []).filter((id) => id !== p.id))
                           )
                         }
-                        className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] cursor-pointer disabled:opacity-40"
+                        className="p-2 -mr-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-surface-2 cursor-pointer disabled:opacity-40"
                         aria-label={`Tirar ${playerLabel(p)} da suplência`}
                       >
                         <X className="w-4 h-4" />
@@ -305,7 +305,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
               <strong className="text-white">{playerLabel(leaving)}</strong> sai da lista. Escolha o suplente que entra no lugar
               {Object.values(pelada.lineRosters).some((ids) => ids.includes(leaving.id)) && ' (ele também fica no time de quem saiu)'}:
             </p>
-            <ol className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
+            <ol className="rounded-xl bg-surface shadow-card border border-line divide-y divide-line overflow-hidden">
               {groups.reserves.map((r, i) => (
                 <li key={r.id}>
                   <button
@@ -317,7 +317,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
                       );
                       if (res) setLeaving(null);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-white/[0.04] cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-surface-2 cursor-pointer disabled:opacity-50"
                   >
                     <span className="w-5 text-center font-display font-bold text-sky-300">{i + 1}</span>
                     <PlayerAvatar player={r} size={30} />
@@ -333,7 +333,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
                 const res = await setFor(leaving.id, 'declined');
                 if (res) setLeaving(null);
               }}
-              className="w-full py-3 rounded-xl border border-white/15 text-sm font-semibold text-slate-200 hover:bg-white/[0.06] cursor-pointer disabled:opacity-40"
+              className="w-full py-3 rounded-lg border border-line text-sm font-semibold text-slate-200 hover:bg-surface-2 cursor-pointer disabled:opacity-40"
             >
               Só tirar da lista (ninguém entra)
             </button>
@@ -343,11 +343,11 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
 
       {/* ADICIONAR JOGADORES (admin): pendentes e ausentes ficam recolhidos */}
       {canEdit && others.length > 0 && (
-        <section className="rounded-xl border border-white/[0.08] overflow-hidden">
+        <section className="rounded-xl border border-line overflow-hidden">
           <button
             type="button"
             onClick={() => setAddOpen((v) => !v)}
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.03] cursor-pointer"
+            className="w-full flex items-center justify-between gap-2 px-3.5 py-3 text-sm font-semibold text-slate-200 hover:bg-surface-2 cursor-pointer"
             aria-expanded={addOpen}
           >
             <span className="inline-flex items-center gap-2">
@@ -356,7 +356,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
             <ChevronDown className={`w-4 h-4 text-slate-400 transition ${addOpen ? 'rotate-180' : ''}`} />
           </button>
           {addOpen && (
-            <ul className="border-t border-white/[0.06] divide-y divide-white/[0.06] animate-fade-in">
+            <ul className="border-t border-line divide-y divide-line animate-fade-in">
               {others.map(({ p, st }) => (
                 PlayerRow({ p, status: st })
               ))}
@@ -368,14 +368,14 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
       {/* AÇÕES DO ADMIN: fixas no rodapé */}
       {canEdit && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface border border-line shadow-pop">
             <button
               onClick={() => {
                 setImportOpen((v) => !v);
                 if (!importOpen) window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={`inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border text-sm font-semibold transition cursor-pointer ${
-                importOpen ? 'border-lime-400 text-lime-300' : 'border-white/15 text-slate-200 hover:bg-white/[0.06]'
+                importOpen ? 'border-lime-400 text-lime-300' : 'border-line text-slate-200 hover:bg-surface-2'
               }`}
             >
               <ClipboardPaste className="w-4 h-4" /> Importar lista
@@ -385,7 +385,7 @@ export const PresencePanel: React.FC<{ pelada: Pelada; onGoToTeams?: () => void 
                 onClick={onGoToTeams}
                 disabled={groups.confirmed.length < 2}
                 title={groups.confirmed.length < 2 ? 'São necessários pelo menos 2 confirmados' : undefined}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-sm font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 text-sm font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Ir para os times <ArrowRight className="w-4 h-4" />
               </button>

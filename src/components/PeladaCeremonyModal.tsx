@@ -85,7 +85,7 @@ export const PeladaCeremonyModal: React.FC = () => {
 
   return (
     <div className="theme-dark fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4 overflow-y-auto">
-      <div className="relative w-full max-w-4xl gold-ceremony-bg border border-yellow-400/30 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
+      <div className="relative w-full max-w-4xl gold-ceremony-bg border border-yellow-400/30 rounded-t-2xl sm:rounded-2xl shadow-pop overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
         {/* Confetes sutis decorativos */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {[...Array(14)].map((_, i) => (
@@ -104,7 +104,7 @@ export const PeladaCeremonyModal: React.FC = () => {
         </div>
 
         {/* Top bar */}
-        <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/30">
+        <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-line bg-black/30">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-yellow-400" />
             <span className="font-display text-base text-yellow-300">
@@ -144,7 +144,7 @@ export const PeladaCeremonyModal: React.FC = () => {
             </div>
 
             {championStanding && (
-              <div className="inline-flex flex-wrap items-center justify-center gap-3 px-5 py-2.5 rounded-2xl bg-black/40 border border-white/10">
+              <div className="inline-flex flex-wrap items-center justify-center gap-3 px-5 py-2.5 rounded-2xl bg-black/40 border border-line">
                 <LineBadge line={championLine} size="md" />
                 <span className="text-sm font-bold text-yellow-400">
                   {championStanding.points} PTS
@@ -160,14 +160,14 @@ export const PeladaCeremonyModal: React.FC = () => {
 
             {championPlayers.length > 0 && (
               <div className="pt-2">
-                <p className="text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+                <p className="text-[11px] text-slate-400 mb-2">
                   Elenco Campeão
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {championPlayers.map((cp) => (
                     <div
                       key={cp.id}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-line text-xs"
                     >
                       <img
                         src={cp.photoUrl}
@@ -191,7 +191,7 @@ export const PeladaCeremonyModal: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-yellow-400/15 text-yellow-400 flex items-center justify-center mb-3">
                 <Award className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-yellow-400">
+              <span className="text-[11px] font-extrabold text-yellow-400">
                 Melhor da Pelada
               </span>
               {bestPlayers.length > 0 ? (
@@ -202,7 +202,7 @@ export const PeladaCeremonyModal: React.FC = () => {
                         key={p.id}
                         src={p.photoUrl}
                         alt={p.name}
-                        className="w-16 h-16 rounded-2xl object-cover border-2 border-yellow-400 shadow-lg"
+                        className="w-16 h-16 rounded-2xl object-cover border-2 border-yellow-400 shadow-pop"
                       />
                     ))}
                   </div>
@@ -223,7 +223,7 @@ export const PeladaCeremonyModal: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-sky-400/15 text-sky-400 flex items-center justify-center mb-3">
                 <Shield className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
+              <span className="text-[11px] font-extrabold text-sky-400">
                 Melhor Goleiro
               </span>
               {bestKeepers.length > 0 ? (
@@ -234,7 +234,7 @@ export const PeladaCeremonyModal: React.FC = () => {
                         key={p.id}
                         src={p.photoUrl}
                         alt={p.name}
-                        className="w-16 h-16 rounded-2xl object-cover border-2 border-sky-400 shadow-lg"
+                        className="w-16 h-16 rounded-2xl object-cover border-2 border-sky-400 shadow-pop"
                       />
                     ))}
                   </div>
@@ -255,7 +255,7 @@ export const PeladaCeremonyModal: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-lime-400/15 text-lime-400 flex items-center justify-center mb-3">
                 <Flame className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-lime-400">
+              <span className="text-[11px] font-extrabold text-lime-400">
                 Artilheiro da Rodada
               </span>
               {topScorers.length > 0 ? (
@@ -266,7 +266,7 @@ export const PeladaCeremonyModal: React.FC = () => {
                         key={p.id}
                         src={p.photoUrl}
                         alt={p.name}
-                        className="w-16 h-16 rounded-2xl object-cover border-2 border-lime-400 shadow-lg"
+                        className="w-16 h-16 rounded-2xl object-cover border-2 border-lime-400 shadow-pop"
                       />
                     ))}
                   </div>
@@ -286,21 +286,21 @@ export const PeladaCeremonyModal: React.FC = () => {
 
           {/* Estatísticas Gerais da Rodada */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div className="p-3.5 rounded-2xl bg-black/40 border border-line text-center">
               <div className="text-2xl font-extrabold text-white font-display">
                 {roundMatches.length}
               </div>
               <div className="text-xs text-slate-400">Partidas Realizadas</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div className="p-3.5 rounded-2xl bg-black/40 border border-line text-center">
               <div className="text-2xl font-extrabold text-lime-400 font-display">{totalGoals}</div>
               <div className="text-xs text-slate-400">Gols na Manhã</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div className="p-3.5 rounded-2xl bg-black/40 border border-line text-center">
               <div className="text-2xl font-extrabold text-white font-display">{avgGoals}</div>
               <div className="text-xs text-slate-400">Média Gols / Jogo</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div className="p-3.5 rounded-2xl bg-black/40 border border-line text-center">
               <div className="text-2xl font-extrabold text-white font-display">
                 {pelada.presentPlayerIds.length}
               </div>
@@ -310,15 +310,15 @@ export const PeladaCeremonyModal: React.FC = () => {
 
           {/* Classificação Final das Linhas + Foto Oficial */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-2xl bg-surface shadow-card border border-white/10 overflow-hidden">
-              <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
+            <div className="rounded-2xl bg-surface shadow-card border border-line overflow-hidden">
+              <div className="px-4 py-3 border-b border-line flex items-center gap-2">
                 <Medal className="w-4 h-4 text-yellow-400" />
                 <h3 className="text-sm font-bold text-white">Classificação Final das Linhas</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-slate-400 border-b border-white/5">
+                    <tr className="text-slate-400 border-b border-line">
                       <th className="text-left py-2.5 px-3">#</th>
                       <th className="text-left py-2.5 px-2">Linha</th>
                       <th className="text-center py-2.5 px-2 font-bold text-white">P</th>
@@ -333,7 +333,7 @@ export const PeladaCeremonyModal: React.FC = () => {
                     {standings.map((row, idx) => (
                       <tr
                         key={row.lineId}
-                        className={`border-b border-white/5 ${
+                        className={`border-b border-line ${
                           idx === 0 ? 'bg-yellow-400/10' : ''
                         }`}
                       >
@@ -361,8 +361,8 @@ export const PeladaCeremonyModal: React.FC = () => {
             </div>
 
             {/* Foto oficial da rodada */}
-            <div className="rounded-2xl bg-surface shadow-card border border-white/10 overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
+            <div className="rounded-2xl bg-surface shadow-card border border-line overflow-hidden flex flex-col">
+              <div className="px-4 py-3 border-b border-line flex items-center gap-2">
                 <Camera className="w-4 h-4 text-lime-400" />
                 <h3 className="text-sm font-bold text-white">Foto Oficial da Rodada</h3>
               </div>

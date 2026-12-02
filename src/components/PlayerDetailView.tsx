@@ -7,7 +7,7 @@ import { formatShortDateBR } from '../utils/statsEngine';
 import { StackedBarChart } from './charts';
 import { PlayerCompareModal } from './PlayerCompareModal';
 import { PlayerFormModal } from './PlayerFormModal';
-import { IconTile, InfoChip, PlayerAvatar, SkillMeter, cardClass, type TileTone } from './ui';
+import { InfoChip, PlayerAvatar, SkillMeter, cardClass, type TileTone } from './ui';
 
 const AWARD_LABEL: Record<string, string> = {
   best_player: 'Melhor da Pelada',
@@ -68,16 +68,16 @@ export const PlayerDetailView: React.FC<{
       {/* BARRA SUPERIOR */}
       <div className="flex items-center justify-between">
         {onBack ? (
-          <button onClick={onBack} className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-300 hover:text-white cursor-pointer" aria-label="Voltar">
+          <button onClick={onBack} className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center hover:bg-surface-2 transition-colors text-slate-300 hover:text-white cursor-pointer" aria-label="Voltar">
             <ArrowLeft className="w-4 h-4" />
           </button>
         ) : (
           <span />
         )}
-        <span className="text-sm font-bold text-white">{selfMode && isMe ? 'Meu perfil' : 'Atleta'}</span>
+        <span className="text-[15px] font-semibold text-white">{selfMode && isMe ? 'Meu perfil' : 'Atleta'}</span>
         <div className="flex items-center gap-1.5">
           {canEdit && (
-            <button onClick={() => setEditing(true)} className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-300 hover:text-white cursor-pointer" title="Editar" aria-label="Editar">
+            <button onClick={() => setEditing(true)} className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center hover:bg-surface-2 transition-colors text-slate-300 hover:text-white cursor-pointer" title="Editar" aria-label="Editar">
               <Edit3 className="w-4 h-4" />
             </button>
           )}
@@ -88,7 +88,7 @@ export const PlayerDetailView: React.FC<{
                 onClick={() =>
                   runAction(() => babaService.setPlayerActive(player.id, !player.active), player.active ? 'Jogador inativado' : 'Jogador reativado')
                 }
-                className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center hover:bg-surface-2 transition-colors cursor-pointer"
                 title={player.active ? 'Inativar' : 'Reativar'}
                 aria-label={player.active ? 'Inativar' : 'Reativar'}
               >
@@ -115,7 +115,7 @@ export const PlayerDetailView: React.FC<{
                   const res = await runAction(() => babaService.deletePlayer(player.id), 'Jogador excluído');
                   if (res) onBack?.();
                 }}
-                className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center hover:bg-surface-2 transition-colors cursor-pointer"
                 title="Excluir jogador"
                 aria-label="Excluir"
               >
@@ -129,13 +129,13 @@ export const PlayerDetailView: React.FC<{
       {/* IDENTIDADE */}
       <div className="flex flex-col items-center text-center gap-2.5">
         <div className="relative">
-          <PlayerAvatar player={player} size={104} className="!rounded-[28px] border border-white/10 shadow-xl shadow-black/40" />
+          <PlayerAvatar player={player} size={96} className="ring-4 ring-surface shadow-card" />
           {!player.active && (
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-rose-500 text-snow text-[10px] font-bold">Inativo</span>
           )}
         </div>
         <div>
-          <h1 className="text-xl font-extrabold text-white">{player.nickname || player.name}</h1>
+          <h1 className="text-[22px] text-white">{player.nickname || player.name}</h1>
           {player.nickname && <div className="text-xs text-slate-400">{player.name}</div>}
         </div>
         <div className="flex flex-wrap justify-center gap-1.5">
@@ -154,24 +154,28 @@ export const PlayerDetailView: React.FC<{
         )}
         <button
           onClick={() => setComparing(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-slate-200 hover:border-lime-400/40 hover:text-lime-300 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface border border-line text-[13px] font-semibold text-slate-200 hover:border-slate-700 transition-colors cursor-pointer"
         >
           <GitCompareArrows className="w-3.5 h-3.5" /> Comparar com outro jogador
         </button>
       </div>
 
       {/* NÚMEROS */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        {tiles.map((t) => (
-          <div key={t.label} className="p-3.5 rounded-2xl bg-surface shadow-card border border-white/[0.07] flex sm:flex-col items-center sm:items-start gap-3">
-            <IconTile icon={t.icon} tone={t.tone} />
-            <div>
-              <div className="font-display font-extrabold text-lg text-white leading-none">{t.value}</div>
-              <div className="text-[11px] text-slate-500 mt-1">{t.label}</div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <section className={`${cardClass} overflow-hidden`} aria-label="Estatísticas">
+        <h2 className="px-4 py-3 border-b border-line text-[15px] font-semibold text-white">Estatísticas</h2>
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-line">
+          {tiles.map((t) => {
+            const Icon = t.icon;
+            return (
+              <div key={t.label} className="bg-surface flex items-center gap-2.5 px-4 py-3 min-w-0">
+                <Icon className="w-4 h-4 text-slate-500 shrink-0" strokeWidth={1.9} aria-hidden />
+                <dt className="flex-1 min-w-0 text-[13px] text-slate-400 truncate">{t.label}</dt>
+                <dd className="text-[15px] font-bold text-white tabular-nums">{t.value}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
 
       {/* PRÊMIOS */}
       {st && st.totalAwards > 0 && (
@@ -197,7 +201,7 @@ export const PlayerDetailView: React.FC<{
       {/* HISTÓRICO (CARROSSEL) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="font-display text-lg text-white leading-none">Histórico de peladas</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">Histórico de peladas</h2>
           <span className="text-[11px] text-slate-500">{st?.history.length ?? 0} no total</span>
         </div>
         {!st || st.history.length === 0 ? (
@@ -213,7 +217,7 @@ export const PlayerDetailView: React.FC<{
                     setSelectedPeladaId(h.peladaId);
                     setActiveSection('hoje');
                   }}
-                  className="snap-start shrink-0 w-[150px] p-3 rounded-2xl bg-surface shadow-card border border-white/[0.07] text-left space-y-2.5 hover:border-lime-400/30 transition cursor-pointer"
+                  className="snap-start shrink-0 w-[150px] p-3 rounded-2xl bg-surface shadow-card border border-line text-left space-y-2.5 hover:border-lime-400/30 transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>{shortDay(h.date)}</span>
@@ -222,7 +226,7 @@ export const PlayerDetailView: React.FC<{
                   <div className="flex items-center gap-2">
                     {line ? (
                       <span
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-black border border-white/10 shrink-0"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold border border-line shrink-0"
                         style={{ backgroundColor: line.colorHex, color: line.textColorHex }}
                       >
                         {line.shortName.slice(0, 2)}
@@ -263,7 +267,7 @@ export const PlayerDetailView: React.FC<{
 
       {/* EVOLUÇÃO */}
       <div className={`${cardClass} !rounded-2xl p-4 space-y-3`}>
-        <h2 className="font-display text-lg text-white leading-none">Evolução</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">Evolução</h2>
         <StackedBarChart
           data={evolution}
           series={[

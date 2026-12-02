@@ -46,8 +46,8 @@ const dateParts = (iso: string) => {
   };
 };
 
-const sectionTitle = 'font-display text-lg text-white leading-none';
-const card = 'rounded-2xl bg-surface shadow-card border border-white/[0.06]';
+const sectionTitle = 'text-[17px] font-semibold tracking-[-0.01em] text-white leading-none';
+const card = 'rounded-xl bg-surface shadow-card border border-line';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -174,17 +174,7 @@ export const DashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* AVISO: VÁRIAS PELADAS ABERTAS */}
-      {isAdmin && openPeladas.length > 1 && (
-        <div className="flex gap-3 px-4 py-3 rounded-2xl bg-amber-400/10 border border-amber-400/25">
-          <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-          <p className="text-[13px] text-amber-100 leading-relaxed">
-            Existem <strong>{openPeladas.length} peladas em aberto</strong>. Abra as que não vão acontecer e toque na
-            lixeira para excluir, ou encerre as que já terminaram.
-          </p>
-        </div>
-      )}
+    <div className="space-y-7">
 
       {/* PRÓXIMA PELADA */}
       {nextPelada && nextProgress && (() => {
@@ -197,44 +187,53 @@ export const DashboardPage: React.FC = () => {
         ];
         const currentId = nextProgress.matchesDone ? 'encerrar' : nextProgress.current;
         return (
-          <section aria-labelledby="proxima-pelada" className="space-y-2.5">
-            <h2 id="proxima-pelada" className={sectionTitle}>Próxima pelada</h2>
-            <div className={`${card} p-4 sm:p-5`}>
+          <section
+            aria-labelledby="proxima-pelada"
+            className="on-forest -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-3 sm:pt-5 bg-[linear-gradient(var(--c-forest)_0,var(--c-forest)_6.5rem,transparent_6.5rem)] lg:bg-none lg:mx-0 lg:mt-0 lg:p-0"
+          >
+            <div className="flex items-center justify-between gap-3 pb-3">
+              <h2 id="proxima-pelada" className="text-[15px] font-medium text-snow/70 lg:text-[17px] lg:font-semibold lg:text-white leading-none">Próxima pelada</h2>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-snow/70 lg:text-slate-400 tabular-nums">
+                <CalendarDays className="w-3.5 h-3.5" aria-hidden />
+                {d.long}
+              </span>
+            </div>
+            <div className={`${card} shadow-pop sm:shadow-card p-4 sm:p-5`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-display text-[26px] text-white leading-tight truncate">{nextPelada.title}</h3>
-                  <p className="flex items-center gap-1.5 text-sm text-slate-400 mt-1 truncate">
-                    <CalendarDays className="w-4 h-4 shrink-0" aria-hidden />
-                    {d.long} · {nextPelada.time}
+                  <h3 className="text-[22px] font-bold tracking-[-0.02em] text-white leading-tight truncate">{nextPelada.title}</h3>
+                  <p className="flex items-center gap-1.5 text-[13px] text-slate-400 mt-1 truncate">
+                    <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                    {nextPelada.time}
                     {nextPelada.location ? ` · ${nextPelada.location}` : ''}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-display text-[28px] leading-none text-white tabular-nums">
+                  <p className="text-[26px] font-bold tracking-[-0.02em] leading-none text-white tabular-nums">
                     {nextPelada.confirmedPlayerIds.length}
-                    <span className="text-slate-500 text-lg">/{activePlayers}</span>
+                    <span className="text-slate-500 text-base font-semibold">/{activePlayers}</span>
                   </p>
                   <p className="text-xs text-slate-400 mt-1">confirmados</p>
                 </div>
               </div>
 
-              {/* Etapas: barra de progresso com rótulos */}
-              <ol className="grid grid-cols-4 gap-1.5 mt-4" aria-label="Etapas da pelada">
+              {/* Etapas: linha fina com rótulos */}
+              <ol className="grid grid-cols-4 gap-1 mt-5" aria-label="Etapas da pelada">
                 {steps.map((s) => {
                   const isCurrent = s.id === currentId;
                   return (
                     <li key={s.id} aria-current={isCurrent ? 'step' : undefined} className="min-w-0">
                       <span
-                        className={`block h-1.5 rounded-full ${
-                          s.done ? 'bg-lime-400' : isCurrent ? 'bg-lime-400/35' : 'bg-white/[0.08]'
+                        className={`block h-1 rounded-full ${
+                          s.done ? 'bg-lime-400' : isCurrent ? 'bg-lime-400/30' : 'bg-surface-3'
                         }`}
                       />
                       <span
-                        className={`mt-1.5 flex items-center gap-1 text-xs font-semibold truncate ${
-                          s.done ? 'text-lime-400' : isCurrent ? 'text-white' : 'text-slate-500'
+                        className={`mt-2 flex items-center gap-1 text-xs truncate ${
+                          s.done ? 'text-lime-400 font-semibold' : isCurrent ? 'text-white font-semibold' : 'text-slate-500 font-medium'
                         }`}
                       >
-                        {s.done && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />}
+                        {s.done && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.6} />}
                         {s.label}
                       </span>
                     </li>
@@ -242,11 +241,11 @@ export const DashboardPage: React.FC = () => {
                 })}
               </ol>
 
-              <div className="mt-4">
+              <div className="mt-5">
                 {isAdmin ? (
                   <button
                     onClick={() => openPelada(nextPelada.id)}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-lime-400 hover:bg-lime-500 active:scale-[0.99] text-slate-950 text-[15px] font-bold cursor-pointer transition"
+                    className="w-full flex items-center justify-center gap-2 h-12 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 text-[15px] font-semibold cursor-pointer transition-colors"
                   >
                     {nextProgress.matchesDone ? 'Continuar a pelada' : STEP_CTA[nextProgress.current]}
                     <ArrowRight className="w-4 h-4" />
@@ -259,7 +258,7 @@ export const DashboardPage: React.FC = () => {
                           ? 'bg-lime-400/12 text-lime-300'
                           : myStatus === 'declined'
                           ? 'bg-rose-400/12 text-rose-300'
-                          : 'bg-white/[0.06] text-slate-400'
+                          : 'bg-surface-2 text-slate-400'
                       }`}
                     >
                       {myStatus === 'confirmed' ? (
@@ -289,11 +288,22 @@ export const DashboardPage: React.FC = () => {
         );
       })()}
 
+      {/* AVISO: VÁRIAS PELADAS ABERTAS */}
+      {isAdmin && openPeladas.length > 1 && (
+        <div className="flex gap-3 px-4 py-3 rounded-xl bg-amber-400/[0.08] border border-amber-400/25">
+          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-[13px] text-amber-200 leading-relaxed">
+            Existem <strong className="font-semibold">{openPeladas.length} peladas em aberto</strong>. Abra as que não vão acontecer e toque na
+            lixeira para excluir, ou encerre as que já terminaram.
+          </p>
+        </div>
+      )}
+
       {/* LISTA DE PELADAS (estilo tabela de jogos) */}
       <section className="space-y-2.5">
         <div className="flex items-end justify-between gap-3">
           <h2 className={sectionTitle}>Peladas</h2>
-          <label className="relative inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface shadow-card border border-white/[0.06] text-xs font-semibold text-slate-300 cursor-pointer">
+          <label className="relative inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-line text-xs font-semibold text-slate-300 hover:border-slate-700 transition-colors cursor-pointer">
             {month === 'all' ? 'Todas' : formatMonthKey(month).replace('/', ' ')}
             <ChevronDown className="w-3.5 h-3.5" />
             <select
@@ -313,7 +323,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {groups.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-slate-400">
+          <div className="rounded-xl border border-dashed border-slate-700 px-4 py-8 text-center text-sm text-slate-400">
             Nenhuma pelada {month === 'all' ? 'criada ainda' : 'neste mês'}.
             {isAdmin && ' Toque em Nova pelada para criar.'}
           </div>
@@ -325,7 +335,7 @@ export const DashboardPage: React.FC = () => {
                   {formatMonthKey(g.key).replace('/', ' ')}
                 </h3>
               )}
-              <ul className={`${card} divide-y divide-white/[0.06] overflow-hidden`}>
+              <ul className={`${card} divide-y divide-line overflow-hidden`}>
                 {g.items.map((p) => {
                   const d = dateParts(p.date);
                   const st = statusText(p, getPeladaProgress(p, snapshot.matches));
@@ -336,11 +346,11 @@ export const DashboardPage: React.FC = () => {
                     <li key={p.id}>
                       <button
                         onClick={() => openPelada(p.id)}
-                        className="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-white/[0.03] active:bg-white/[0.05] transition cursor-pointer"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-surface-2 active:bg-surface-2 transition-colors cursor-pointer"
                       >
-                        <div className="w-11 h-11 shrink-0 rounded-xl bg-surface-2 flex flex-col items-center justify-center leading-none">
-                          <div className="font-display text-base text-white">{d.day}</div>
-                          <div className="text-[10px] font-bold text-slate-500 mt-0.5">{d.month}</div>
+                        <div className="w-11 shrink-0 flex flex-col items-center justify-center leading-none border-r border-line pr-3 -mr-0.5">
+                          <div className="text-[17px] font-bold tracking-[-0.02em] text-white tabular-nums">{d.day}</div>
+                          <div className="text-[10px] font-semibold text-slate-500 mt-1">{d.month}</div>
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-[15px] font-semibold text-white truncate">{p.title}</div>
@@ -350,9 +360,9 @@ export const DashboardPage: React.FC = () => {
                           </div>
                         </div>
                         {champ ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-yellow-400/12 text-xs font-semibold text-slate-200 shrink-0">
-                            <Trophy className="w-3.5 h-3.5 text-yellow-300" />
-                            <span className="w-2.5 h-2.5 rounded-sm border border-white/20" style={{ backgroundColor: champ.colorHex }} />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 text-xs font-semibold text-slate-200 shrink-0">
+                            <Trophy className="w-3.5 h-3.5 text-yellow-400" />
+                            <span className="w-2.5 h-2.5 rounded-full border border-white/20" style={{ backgroundColor: champ.colorHex }} />
                             {champ.name.replace(/^Linha\s+/i, '')}
                           </span>
                         ) : (
@@ -372,16 +382,16 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* NÚMEROS DO BABA: uma faixa só, sem cartões repetidos */}
-      <section aria-label="Números do baba" className={`${card} grid grid-cols-4 divide-x divide-white/[0.06]`}>
+      <section aria-label="Números do baba" className={`${card} grid grid-cols-4 divide-x divide-line`}>
         {[
           { value: activePlayers, label: 'jogadores' },
           { value: snapshot.peladas.filter((p) => p.status === 'finished').length, label: 'realizadas' },
           { value: openPeladas.length, label: 'em aberto' },
           { value: snapshot.matches.length, label: 'partidas' },
         ].map((s) => (
-          <div key={s.label} className="px-2 py-3.5 text-center">
-            <div className="font-display text-2xl text-white leading-none tabular-nums">{s.value}</div>
-            <div className="text-xs text-slate-400 mt-1.5">{s.label}</div>
+          <div key={s.label} className="px-2 py-4 text-center">
+            <div className="text-[22px] font-bold tracking-[-0.02em] text-white leading-none tabular-nums">{s.value}</div>
+            <div className="text-xs text-slate-400 mt-2">{s.label}</div>
           </div>
         ))}
       </section>
@@ -394,7 +404,7 @@ export const DashboardPage: React.FC = () => {
             Ver ranking <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-        <ul className={`${card} divide-y divide-white/[0.06] overflow-hidden`}>
+        <ul className={`${card} divide-y divide-line overflow-hidden`}>
           {highlights.map((h) => {
             const players = h.ids.map((id) => playerMap.get(id)).filter(Boolean);
             const Icon = h.icon;
@@ -403,12 +413,12 @@ export const DashboardPage: React.FC = () => {
                 <button
                   onClick={() => players[0] && openPlayerProfile(players[0]!.id)}
                   disabled={!players.length}
-                  className="w-full flex items-center gap-3 px-3.5 py-3 text-left enabled:hover:bg-white/[0.03] transition enabled:cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left enabled:hover:bg-surface-2 transition-colors enabled:cursor-pointer"
                 >
-                  <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${h.tileCls}`}>
+                  <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center ${h.tileCls}`}>
                     <Icon className={`w-[18px] h-[18px] ${h.iconCls}`} />
                   </span>
-                  <div className="w-[5.5rem] shrink-0">
+                  <div className="w-[6.75rem] shrink-0">
                     <div className="text-[13px] font-semibold text-slate-300 truncate">{h.title}</div>
                     <div className="text-[11px] text-slate-500 truncate">{h.sub}</div>
                   </div>
@@ -423,7 +433,7 @@ export const DashboardPage: React.FC = () => {
                     </span>
                   </div>
                   {players.length > 0 && (
-                    <span className="font-display text-lg text-white shrink-0 tabular-nums">{h.value}</span>
+                    <span className="text-[17px] font-bold text-white shrink-0 tabular-nums">{h.value}</span>
                   )}
                 </button>
               </li>
@@ -435,7 +445,7 @@ export const DashboardPage: React.FC = () => {
       {/* GRÁFICOS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <section className={`${card} p-4 space-y-3`}>
-          <h2 className="font-display text-base text-white leading-none">Gols por pelada</h2>
+          <h2 className="text-[15px] font-semibold text-white leading-none">Gols por pelada</h2>
           {view.chart.length >= 3 ? (
             <StackedBarChart
               data={view.chart}
@@ -445,14 +455,14 @@ export const DashboardPage: React.FC = () => {
           ) : view.chart.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">Registre jogos para ver a evolução.</p>
           ) : (
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-line">
               {view.chart.map((c) => (
                 <li key={c.label + c.title} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="min-w-0 truncate text-sm text-slate-300">
                     {c.title} <span className="text-slate-500">· {c.label}</span>
                   </span>
                   <span className="shrink-0 text-sm text-slate-400 tabular-nums">
-                    <strong className="font-display text-lg text-white">{c.values.goals}</strong>{' '}
+                    <strong className="text-base font-bold text-white">{c.values.goals}</strong>{' '}
                     {c.values.goals === 1 ? 'gol' : 'gols'} em {c.values.matches} {c.values.matches === 1 ? 'jogo' : 'jogos'}
                   </span>
                 </li>
@@ -461,7 +471,7 @@ export const DashboardPage: React.FC = () => {
           )}
         </section>
         <section className={`${card} p-4 space-y-3`}>
-          <h2 className="font-display text-base text-white leading-none">Artilharia</h2>
+          <h2 className="text-[15px] font-semibold text-white leading-none">Artilharia</h2>
           <HorizontalBars
             rows={view.topScorers.map((s) => ({
               id: s.playerId,

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit3, Flag, Plus, Swords, Timer, Trash2, X } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService } from '../../services/babaService';
@@ -26,6 +26,24 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
   const { snapshot, isAdmin, runAction, busyAction } = useBaba();
   const [editor, setEditor] = useState<{ match?: MatchRecord; preset?: { homeLineId: string; awayLineId: string } } | null>(null);
   const [tieOpen, setTieOpen] = useState(false);
+  
+  // Estado para controlar se está rolando para baixo
+  const [isScrollingDown, setIsScrollingDown] = useState(false);
+  const lastScrollY = useRef(0);
+
+  // Detecta direção do scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollingDown = currentScrollY > lastScrollY.current && currentScrollY > 50;
+      
+      setIsScrollingDown(scrollingDown);
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const lines = useMemo(() => {
     if (!snapshot) return [] as LineTeam[];
@@ -62,16 +80,16 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
 
       {/* 2. JOGOS */}
       <section className="space-y-2.5">
-        <h2 className="font-display text-lg text-white leading-none">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">
           Jogos <span className="text-slate-500">({roundMatches.length})</span>
         </h2>
         {roundMatches.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-slate-400">
+          <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-slate-400">
             Nenhum jogo registrado ainda.
             {canEdit && ' Toque em "Registrar jogo" lá embaixo para começar.'}
           </div>
         ) : (
-          <ul className="rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06]">
+          <ul className="rounded-xl bg-surface shadow-card border border-line divide-y divide-line">
             {roundMatches.map((m) => {
               const home = lineMap.get(m.homeLineId);
               const away = lineMap.get(m.awayLineId);
@@ -81,22 +99,22 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               const homeWon = m.homeGoals > m.awayGoals;
               const awayWon = m.awayGoals > m.homeGoals;
               return (
-                <li key={m.id} className="px-3.5 py-3 space-y-1.5">
+                <li key={m.id} className="px-3.5 py-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-7 shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums">#{m.orderIndex}</span>
                     {/* Placar: casa  2 x 1  fora */}
                     <div className="flex-1 min-w-0 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                       <span className={`flex items-center justify-end gap-1.5 min-w-0 text-sm ${homeWon ? 'font-bold text-white' : 'font-medium text-slate-300'}`}>
                         <span className="truncate">{shortLine(home)}</span>
-                        <span className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/20" style={{ backgroundColor: home?.colorHex }} />
+                        <span className="w-3 h-3 rounded-full shrink-0 ring-1 ring-inset ring-black/10" style={{ backgroundColor: home?.colorHex }} />
                       </span>
-                      <span className="font-display font-bold text-xl text-white tabular-nums px-1">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-surface-2 text-[17px] font-bold text-white tabular-nums leading-none">
                         {m.homeGoals}
-                        <span className="text-slate-500 mx-1">x</span>
+                        <span className="text-slate-500 font-medium mx-1.5">–</span>
                         {m.awayGoals}
                       </span>
                       <span className={`flex items-center gap-1.5 min-w-0 text-sm ${awayWon ? 'font-bold text-white' : 'font-medium text-slate-300'}`}>
-                        <span className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/20" style={{ backgroundColor: away?.colorHex }} />
+                        <span className="w-3 h-3 rounded-full shrink-0 ring-1 ring-inset ring-black/10" style={{ backgroundColor: away?.colorHex }} />
                         <span className="truncate">{shortLine(away)}</span>
                       </span>
                     </div>
@@ -106,7 +124,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                           onClick={() => setEditor({ match: m })}
                           title="Corrigir resultado"
                           aria-label={`Corrigir o jogo ${m.orderIndex}`}
-                          className="p-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+                          className="p-2 rounded-lg text-slate-500 hover:text-white hover:bg-surface-2 transition cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -118,9 +136,9 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                           }
                           title="Excluir jogo"
                           aria-label={`Excluir o jogo ${m.orderIndex}`}
-                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-rose-500/25 bg-rose-500/[0.07] text-rose-300/90 hover:bg-rose-500/15 hover:border-rose-400/60 hover:text-rose-200 active:scale-95 transition cursor-pointer disabled:opacity-40"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-rose-400/10 hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-40"
                         >
-                          <Trash2 className="w-4 h-4" strokeWidth={2.25} />
+                          <Trash2 className="w-4 h-4" strokeWidth={1.9} />
                         </button>
                       </div>
                     )}
@@ -160,9 +178,9 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
 
       {/* 3. AÇÕES DO ADMIN: fixas no rodapé, ao alcance do polegar */}
       {canEdit && lines.length >= 2 && (
-        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
+        <div className={`sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10 transition-all duration-300 ${isScrollingDown ? 'scale-90 opacity-70' : 'scale-100 opacity-100'}`}>
           {tieOpen && tie.length > 0 && (
-            <div className="mb-2 p-3.5 rounded-xl bg-surface border border-yellow-400/40 shadow-lg animate-fade-in">
+            <div className="mb-2 p-3.5 rounded-xl bg-surface border border-yellow-400/40 shadow-pop animate-fade-in">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-display text-lg text-yellow-300 leading-tight">Empate no 1º lugar</div>
@@ -193,20 +211,36 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               )}
             </div>
           )}
-          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface border border-line shadow-pop">
             {live ? (
               <button
                 onClick={() => setEditor({})}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-white text-slate-950 text-sm font-bold transition cursor-pointer"
+                aria-label={live.finished ? 'Finalizar resultado da partida' : 'Abrir partida em andamento'}
+                className="flex-1 min-w-0 flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg bg-forest hover:bg-forest-2 text-snow transition-colors cursor-pointer"
               >
-                <Timer className="w-4 h-4" />
-                {live.finished ? 'Finalizar resultado' : 'Partida em andamento'} · <LiveClock live={live} />
+                <span className="min-w-0 flex items-center gap-2.5 text-left">
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${live.finished ? 'bg-[#e3c56e]' : 'bg-[#8fd3a8]'}`}
+                    aria-hidden
+                  />
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[13px] font-semibold truncate">
+                      {live.finished ? 'Finalizar' : 'Em andamento'}
+                    </span>
+                    <span className="flex items-center gap-1 text-[11px] text-snow/60 truncate">
+                      <Timer className="w-3 h-3 shrink-0" /> Toque para abrir
+                    </span>
+                  </span>
+                </span>
+                <span className="text-lg font-bold leading-none shrink-0">
+                  <LiveClock live={live} />
+                </span>
               </button>
             ) : (
               <button
                 onClick={() => setEditor({})}
                 disabled={busyAction}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-sm font-bold transition cursor-pointer disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 text-sm font-bold transition cursor-pointer disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" strokeWidth={2.6} /> Registrar jogo
               </button>

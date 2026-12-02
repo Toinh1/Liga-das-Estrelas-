@@ -84,7 +84,7 @@ export const SwapPlayerModal: React.FC<{
           type="button"
           disabled={busyAction}
           onClick={() => doSwap(p)}
-          className="w-full flex items-center gap-2.5 px-3 py-3 text-left hover:bg-white/[0.04] transition cursor-pointer disabled:opacity-50"
+          className="w-full flex items-center gap-2.5 px-3 py-3 text-left hover:bg-surface-2 transition cursor-pointer disabled:opacity-50"
         >
           <LevelBadge level={p.skillLevel} />
           <PlayerAvatar player={p} size={30} />
@@ -96,7 +96,7 @@ export const SwapPlayerModal: React.FC<{
             <div className="text-xs text-slate-500 flex items-center gap-1.5">
               {l ? (
                 <>
-                  <span className="w-2.5 h-2.5 rounded-sm border border-white/25" style={{ backgroundColor: l.colorHex }} />
+                  <span className="w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-black/10" style={{ backgroundColor: l.colorHex }} />
                   {l.name}
                 </>
               ) : reserveOrder.has(p.id) ? (
@@ -128,15 +128,15 @@ export const SwapPlayerModal: React.FC<{
     );
   };
 
-  const listCls = 'rounded-xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden';
+  const listCls = 'rounded-xl bg-surface shadow-card border border-line divide-y divide-line overflow-hidden';
   const toggleCls =
-    'w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border border-white/10 text-sm font-semibold text-slate-200 hover:bg-white/[0.04] cursor-pointer';
+    'w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-lg border border-line text-sm font-semibold text-slate-200 hover:bg-surface-2 cursor-pointer';
 
   return (
     <Modal title="Trocar ou substituir" onClose={onClose}>
       <div className="p-4 sm:p-5 space-y-5">
         {/* Quem sai */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10">
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-line">
           <PlayerAvatar player={player} size={40} />
           <div className="min-w-0">
             <div className="text-lg font-bold text-white truncate">{playerLabel(player)}</div>
@@ -144,7 +144,7 @@ export const SwapPlayerModal: React.FC<{
               <LevelBadge level={player.skillLevel} />
               {myLine && (
                 <>
-                  <span className="w-3 h-3 rounded-sm border border-white/25" style={{ backgroundColor: myLine.colorHex }} />
+                  <span className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/10" style={{ backgroundColor: myLine.colorHex }} />
                   {myLine.name}
                 </>
               )}

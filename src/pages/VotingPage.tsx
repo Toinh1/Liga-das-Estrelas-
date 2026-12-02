@@ -52,10 +52,10 @@ export const VotingPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* CABEÇALHO SIMPLES */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-surface shadow-card border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-xl bg-surface shadow-card border border-line flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-extrabold text-white">Votação</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-white">Votação</h1>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                 isOpen
@@ -87,10 +87,10 @@ export const VotingPage: React.FC = () => {
                     'Votação aberta!'
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 font-semibold text-[13px] transition-colors cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
-                Abrir Votação
+                Abrir votação
               </button>
             ) : (
               <button
@@ -103,10 +103,10 @@ export const VotingPage: React.FC = () => {
                     );
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 font-semibold text-[13px] transition-colors cursor-pointer"
               >
                 <Trophy className="w-3.5 h-3.5" />
-                Encerrar e Revelar
+                Encerrar e revelar
               </button>
             )}
           </div>
@@ -115,7 +115,7 @@ export const VotingPage: React.FC = () => {
 
       {/* ESTADO 1: AINDA NÃO INICIADA */}
       {!isOpen && !isRevealed && (
-        <div className="p-10 rounded-3xl bg-surface shadow-card border border-white/[0.08] text-center space-y-3">
+        <div className="p-10 rounded-xl bg-surface shadow-card border border-line text-center space-y-3">
           <Vote className="w-9 h-9 text-slate-500 mx-auto" />
           <div className="text-base font-bold text-white">Votação ainda fechada</div>
           <p className="text-xs text-slate-400 max-w-xs mx-auto">
@@ -129,8 +129,8 @@ export const VotingPage: React.FC = () => {
       {isRevealed && summary && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {/* Melhor Jogador */}
-          <div className="p-5 rounded-3xl bg-surface shadow-card border border-yellow-400/30 flex flex-col items-center text-center space-y-2.5">
-            <span className="text-xs font-extrabold text-yellow-400 flex items-center gap-1">
+          <div className="p-5 rounded-xl bg-surface shadow-card border border-line flex flex-col items-center text-center space-y-2.5">
+            <span className="text-xs font-bold text-yellow-400 flex items-center gap-1">
               <Award className="w-4 h-4" /> Melhor da Pelada
             </span>
             {summary.bestPlayerWinnerIds.length > 0 ? (
@@ -148,7 +148,7 @@ export const VotingPage: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-                <div className="font-extrabold text-white text-base">
+                <div className="font-bold text-white text-base">
                   {summary.bestPlayerWinnerIds
                     .map((id) => playerMap.get(id)?.nickname || playerMap.get(id)?.name)
                     .join(' & ')}
@@ -163,8 +163,8 @@ export const VotingPage: React.FC = () => {
           </div>
 
           {/* Melhor Goleiro */}
-          <div className="p-5 rounded-3xl bg-surface shadow-card border border-sky-400/30 flex flex-col items-center text-center space-y-2.5">
-            <span className="text-xs font-extrabold text-sky-400 flex items-center gap-1">
+          <div className="p-5 rounded-xl bg-surface shadow-card border border-line flex flex-col items-center text-center space-y-2.5">
+            <span className="text-xs font-bold text-sky-400 flex items-center gap-1">
               <Shield className="w-4 h-4" /> Melhor Goleiro
             </span>
             {summary.bestGoalkeeperWinnerIds.length > 0 ? (
@@ -182,7 +182,7 @@ export const VotingPage: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-                <div className="font-extrabold text-white text-base">
+                <div className="font-bold text-white text-base">
                   {summary.bestGoalkeeperWinnerIds
                     .map((id) => playerMap.get(id)?.nickname || playerMap.get(id)?.name)
                     .join(' & ')}
@@ -197,8 +197,8 @@ export const VotingPage: React.FC = () => {
           </div>
 
           {/* Artilheiro */}
-          <div className="p-5 rounded-3xl bg-surface shadow-card border border-lime-400/30 flex flex-col items-center text-center space-y-2.5">
-            <span className="text-xs font-extrabold text-lime-400 flex items-center gap-1">
+          <div className="p-5 rounded-xl bg-surface shadow-card border border-line flex flex-col items-center text-center space-y-2.5">
+            <span className="text-xs font-bold text-lime-400 flex items-center gap-1">
               <Flame className="w-4 h-4" /> Artilheiro
             </span>
             {topScorers.winnerPlayerIds.length > 0 ? (
@@ -216,7 +216,7 @@ export const VotingPage: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-                <div className="font-extrabold text-white text-base">
+                <div className="font-bold text-white text-base">
                   {topScorers.winnerPlayerIds
                     .map((id) => playerMap.get(id)?.nickname || playerMap.get(id)?.name)
                     .join(' & ')}
@@ -235,7 +235,7 @@ export const VotingPage: React.FC = () => {
       {/* ESTADO 3: VOTAÇÃO ABERTA */}
       {isOpen && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface shadow-card border border-white/[0.07]">
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface shadow-card border border-line">
             <button
               onClick={() => setCategory('best_player')}
               className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
@@ -266,7 +266,7 @@ export const VotingPage: React.FC = () => {
             </div>
           )}
 
-          <div className="rounded-3xl bg-surface shadow-card border border-white/[0.08] divide-y divide-white/[0.05] overflow-hidden">
+          <div className="rounded-xl bg-surface shadow-card border border-line divide-y divide-line overflow-hidden">
             {candidates.map((cand) => {
               const isSelf = cand.id === user.playerId;
               const isMyChoice = currentMyVote === cand.id;
@@ -296,7 +296,7 @@ export const VotingPage: React.FC = () => {
                   </div>
 
                   {isMyChoice ? (
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-lime-400 text-slate-950 text-xs font-extrabold shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-lime-400/10 text-lime-400 text-xs font-semibold shrink-0">
                       <Lock className="w-3 h-3" /> Seu voto
                     </span>
                   ) : isSelf ? (
@@ -310,7 +310,7 @@ export const VotingPage: React.FC = () => {
                           'Voto registrado!'
                         )
                       }
-                      className="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-lime-400 hover:text-slate-950 text-xs font-extrabold text-white transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+                      className="px-3.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
                     >
                       Votar
                     </button>

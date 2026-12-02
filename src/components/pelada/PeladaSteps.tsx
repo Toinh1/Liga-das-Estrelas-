@@ -37,7 +37,10 @@ const STEPS: { id: PeladaStepId; label: string; hint: string }[] = [
   { id: 'gols', label: 'Gols', hint: 'Artilharia' },
 ];
 
-/** Barra de etapas numerada: mostra em que ponto a pelada está e permite navegar. */
+/**
+ * Etapas como abas na base da faixa verde-floresta do cabeçalho da pelada:
+ * mostra em que ponto a pelada está e permite navegar.
+ */
 export const PeladaStepper: React.FC<{
   value: PeladaStepId;
   onChange: (id: PeladaStepId) => void;
@@ -50,7 +53,7 @@ export const PeladaStepper: React.FC<{
     gols: progress.finished,
   };
   return (
-    <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Etapas da pelada">
+    <div className="grid grid-cols-4 mt-4 -mx-1" role="tablist" aria-label="Etapas da pelada">
       {STEPS.map((s, i) => {
         const selected = value === s.id;
         const isDone = done[s.id];
@@ -60,27 +63,21 @@ export const PeladaStepper: React.FC<{
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(s.id)}
-            className={`relative flex flex-col items-center gap-1 py-2.5 px-1 rounded-2xl border transition cursor-pointer ${
-              selected
-                ? 'bg-lime-400/15 border-lime-400/50'
-                : 'bg-surface shadow-card border-white/[0.07] hover:border-white/20'
+            title={s.hint}
+            className={`relative flex items-center justify-center gap-1.5 pt-2 pb-3 px-1 transition-colors cursor-pointer ${
+              selected ? 'text-snow' : 'text-snow/55 hover:text-snow/85'
             }`}
           >
             <span
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
-                isDone
-                  ? 'bg-lime-400 text-slate-950'
-                  : selected
-                  ? 'border-2 border-lime-400 text-lime-400'
-                  : 'border border-white/20 text-slate-400'
+              className={`w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                isDone ? 'bg-[#8fd3a8] text-[#193b2a]' : selected ? 'bg-snow text-[#193b2a]' : 'border border-current'
               }`}
+              aria-hidden
             >
-              {isDone ? <Check className="w-4 h-4" strokeWidth={3} /> : i + 1}
+              {isDone ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}
             </span>
-            <span className={`text-[11px] sm:text-xs font-bold leading-none ${selected ? 'text-lime-400' : 'text-white'}`}>
-              {s.label}
-            </span>
-            <span className="text-[9px] sm:text-[10px] text-slate-500 leading-none">{s.hint}</span>
+            <span className={`text-[13px] leading-none ${selected ? 'font-semibold' : 'font-medium'}`}>{s.label}</span>
+            {selected && <span className="absolute bottom-0 inset-x-3 h-[3px] rounded-t-full bg-[#8fd3a8]" aria-hidden />}
           </button>
         );
       })}
@@ -127,11 +124,13 @@ export const NextStepHint: React.FC<{
     text += ' A votação está aberta: toque em "Votar".';
   }
   return (
-    <div className="flex gap-3 px-4 py-3 rounded-2xl bg-yellow-400/[0.07] border border-yellow-400/25">
-      <Lightbulb className="w-4 h-4 text-yellow-300 shrink-0 mt-0.5" />
+    <div className="flex gap-3 px-4 py-3.5 rounded-xl bg-surface border border-line shadow-card">
+      <span className="w-8 h-8 rounded-full bg-lime-400/10 text-lime-400 flex items-center justify-center shrink-0">
+        <Lightbulb className="w-4 h-4" />
+      </span>
       <div className="min-w-0">
-        <div className="text-xs font-extrabold text-yellow-200">{title}</div>
-        <p className="text-[11px] sm:text-xs text-yellow-100/75 mt-0.5 leading-relaxed">{text}</p>
+        <div className="text-[13px] font-semibold text-white">{title}</div>
+        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{text}</p>
       </div>
     </div>
   );

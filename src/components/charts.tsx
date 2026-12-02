@@ -92,7 +92,7 @@ export const StackedBarChart: React.FC<{
           })}
         </svg>
         {hover !== null && data[hover] && (
-          <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-lg bg-surface border border-white/10 text-[11px] text-slate-200 whitespace-nowrap pointer-events-none shadow-xl">
+          <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[11px] text-slate-200 whitespace-nowrap pointer-events-none shadow-pop">
             <div className="font-bold text-white">{data[hover].title || data[hover].label}</div>
             {series.map((s) => (
               <span key={s.key} className="mr-2">

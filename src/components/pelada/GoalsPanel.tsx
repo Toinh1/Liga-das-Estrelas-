@@ -29,10 +29,10 @@ export const GoalsPanel: React.FC<{ pelada: Pelada }> = ({ pelada }) => {
 
   return (
     <div className={`${cardClass} overflow-hidden`}>
-      <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
+      <div className="px-5 py-3.5 border-b border-line flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Flame className="w-4 h-4 text-lime-400" />
-          <h2 className="font-display text-lg text-white leading-none">Gols e assistências da pelada</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-white leading-none">Gols e assistências da pelada</h2>
         </div>
         <span className="text-[11px] text-slate-500 text-right">Atualizado a cada jogo registrado</span>
       </div>
@@ -42,7 +42,7 @@ export const GoalsPanel: React.FC<{ pelada: Pelada }> = ({ pelada }) => {
           Escale os jogadores e registre os jogos com os autores dos gols.
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.05]">
+        <div className="divide-y divide-line">
           <div className="grid grid-cols-[1fr_56px_56px] px-4 sm:px-5 py-2 text-[11px] font-bold text-slate-500">
             <span>Atleta</span>
             <span className="text-center">Gols</span>
@@ -54,7 +54,7 @@ export const GoalsPanel: React.FC<{ pelada: Pelada }> = ({ pelada }) => {
               <button
                 key={player.id}
                 onClick={() => openPlayerProfile(player.id)}
-                className="w-full grid grid-cols-[1fr_56px_56px] items-center px-4 sm:px-5 py-2.5 text-left hover:bg-white/[0.03] cursor-pointer"
+                className="w-full grid grid-cols-[1fr_56px_56px] items-center px-4 sm:px-5 py-2.5 text-left hover:bg-surface-2 cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <PlayerAvatar player={player} size={30} />

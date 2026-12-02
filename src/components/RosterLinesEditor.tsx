@@ -99,7 +99,7 @@ export const RosterLinesEditor: React.FC<{
         )}
       </div>
 
-      <ul className="rounded-xl border border-white/[0.08] divide-y divide-white/[0.06] max-h-[26rem] overflow-y-auto">
+      <ul className="rounded-xl border border-line divide-y divide-line max-h-[26rem] overflow-y-auto">
         {rows.map((row, i) => {
           const st = statusByLine.get(row.line);
           const item = st?.item;
@@ -143,7 +143,7 @@ export const RosterLinesEditor: React.FC<{
                 <button
                   type="button"
                   onClick={() => removeRow(row)}
-                  className="p-1.5 rounded-md text-slate-500 hover:text-rose-400 hover:bg-white/[0.06] cursor-pointer"
+                  className="p-1.5 rounded-md text-slate-500 hover:text-rose-400 hover:bg-surface-2 cursor-pointer"
                   aria-label={`Remover linha ${i + 1}`}
                   title="Remover da lista"
                 >
@@ -180,7 +180,7 @@ export const RosterLinesEditor: React.FC<{
                         aria-checked={selected}
                         onClick={() => choose(st, p.id)}
                         className={`text-left px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition ${
-                          selected ? 'border-lime-400 bg-lime-400/10 text-white' : 'border-white/10 text-slate-300 hover:border-white/25'
+                          selected ? 'border-lime-400 bg-lime-400/10 text-white' : 'border-line text-slate-300 hover:border-white/25'
                         }`}
                       >
                         <span className="font-semibold">{p.name}</span>
@@ -194,7 +194,7 @@ export const RosterLinesEditor: React.FC<{
                     aria-checked={currentChoice === 'new'}
                     onClick={() => choose(st, 'new')}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
-                      currentChoice === 'new' ? 'border-sky-400 bg-sky-400/10 text-sky-200' : 'border-white/10 text-slate-300 hover:border-white/25'
+                      currentChoice === 'new' ? 'border-sky-400 bg-sky-400/10 text-sky-200' : 'border-line text-slate-300 hover:border-white/25'
                     }`}
                   >
                     <UserPlus className="w-3.5 h-3.5" /> Pessoa nova
@@ -209,7 +209,7 @@ export const RosterLinesEditor: React.FC<{
       <button
         type="button"
         onClick={addRow}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-semibold text-slate-300 hover:text-white hover:border-white/25 cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-slate-300 hover:text-white hover:border-white/25 cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" /> Adicionar nome
       </button>

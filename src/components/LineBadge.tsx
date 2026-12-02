@@ -36,7 +36,7 @@ export const LineBadge: React.FC<LineBadgeProps> = ({
   return (
     <div className="inline-flex items-center gap-2.5 min-w-0">
       <div
-        className={`${sizeClasses} rounded-xl font-extrabold flex items-center justify-center shrink-0 shadow-md border border-white/20`}
+        className={`${sizeClasses} rounded-full font-bold tracking-[-0.01em] flex items-center justify-center shrink-0 ring-1 ring-inset ring-black/10`}
         style={{
           backgroundColor: line.colorHex,
           color: line.textColorHex,

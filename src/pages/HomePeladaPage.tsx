@@ -5,17 +5,18 @@ import { MatchesPanel } from '../components/pelada/MatchesPanel';
 import { PresencePanel } from '../components/pelada/PresencePanel';
 import { TeamsPanel } from '../components/pelada/TeamsPanel';
 import { NextStepHint, PeladaStepper, getPeladaProgress, type PeladaStepId } from '../components/pelada/PeladaSteps';
-import { cardClass, primaryBtn } from '../components/ui';
+import { primaryBtn } from '../components/ui';
 import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
 import { formatShortDateBR } from '../utils/statsEngine';
 
 type SubTab = PeladaStepId;
 
+/** Status sobre a faixa verde-floresta: pílula clara com um ponto de cor. */
 const STATUS_LABEL = {
-  open: { text: 'Confirmações abertas', cls: 'bg-sky-400/15 text-sky-300' },
-  in_progress: { text: 'Em andamento', cls: 'bg-lime-400/15 text-lime-400' },
-  finished: { text: 'Encerrada', cls: 'bg-yellow-400/15 text-yellow-300' },
+  open: { text: 'Confirmações abertas', dot: '#9ccbe0' },
+  in_progress: { text: 'Em andamento', dot: '#8fd3a8' },
+  finished: { text: 'Encerrada', dot: '#e3c56e' },
 } as const;
 
 export const HomePeladaPage: React.FC = () => {
@@ -96,64 +97,80 @@ export const HomePeladaPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      {/* CABEÇALHO DA PELADA: faixa verde-floresta com as etapas embaixo, como a página de uma partida */}
+      <header className="on-forest -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-4 sm:pt-6 bg-forest text-snow lg:mx-0 lg:mt-0 lg:rounded-2xl lg:px-6 lg:pt-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-snow/10 text-xs font-medium text-snow/90">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: status.dot }} aria-hidden />
+                {status.text}
+              </span>
+              {season && <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-snow/10 text-snow/70">{season.name}</span>}
+            </div>
+            <h1 className="text-[28px] sm:text-[32px] text-snow">{pelada.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-snow/70">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5" /> {formatShortDateBR(pelada.date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" /> {pelada.time}
+              </span>
+              {pelada.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5" /> {pelada.location}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-3 shrink-0">
+            <div className="flex items-center gap-1.5">
+              {!isFinished && pelada.votingStatus === 'open' && (
+                <button
+                  onClick={() => setActiveSection('votacoes')}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-snow text-[#193b2a] text-sm font-semibold hover:bg-snow/90 transition-colors cursor-pointer"
+                >
+                  <Vote className="w-4 h-4" /> Votar
+                </button>
+              )}
+              {isAdmin && (
+                <button
+                  disabled={busyAction}
+                  onClick={handleDelete}
+                  title="Excluir pelada"
+                  aria-label="Excluir pelada"
+                  className="inline-flex items-center gap-2 h-9 px-2.5 rounded-lg text-snow/70 hover:text-[#ffb4a6] hover:bg-snow/10 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                  <span className="hidden sm:inline">Excluir</span>
+                </button>
+              )}
+            </div>
+            <div className="flex items-start gap-4 text-right tabular-nums">
+              <div>
+                <div className="text-[22px] font-bold leading-none tracking-[-0.02em]">{pelada.confirmedPlayerIds.length}</div>
+                <div className="text-[11px] text-snow/60 mt-1">confirmados</div>
+              </div>
+              <div>
+                <div className="text-[22px] font-bold leading-none tracking-[-0.02em]">{matchCount}</div>
+                <div className="text-[11px] text-snow/60 mt-1">{matchCount === 1 ? 'jogo' : 'jogos'}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <PeladaStepper value={subTab} onChange={setSubTab} progress={progress} />
+      </header>
+
       {activePelada && pelada.id !== activePelada.id && (
-        <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-200">
-          <span>Visualizando histórico: {pelada.title}</span>
-          <button onClick={() => setSelectedPeladaId(activePelada.id)} className="font-bold text-lime-400 hover:underline cursor-pointer">
-            Voltar para a atual →
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-surface border border-line text-[13px] text-slate-300">
+          <span className="min-w-0 truncate">Vendo o histórico: <strong className="font-semibold text-white">{pelada.title}</strong></span>
+          <button onClick={() => setSelectedPeladaId(activePelada.id)} className="shrink-0 font-semibold text-lime-400 hover:underline cursor-pointer">
+            Voltar para a atual
           </button>
         </div>
       )}
-
-      {/* CABEÇALHO DA PELADA */}
-      <div className={`${cardClass} p-5 sm:p-6 flex items-start justify-between gap-3`}>
-        <div className="min-w-0 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl text-white">{pelada.title}</h1>
-            <span className={`px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold ${status.cls}`}>{status.text}</span>
-            {season && <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-white/5 text-slate-400">{season.name}</span>}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm sm:text-base text-slate-300">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4 text-slate-500" /> {formatShortDateBR(pelada.date)}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-slate-500" /> {pelada.time}
-            </span>
-            {pelada.location && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-slate-500" /> {pelada.location}
-              </span>
-            )}
-          </div>
-          <div className="text-sm sm:text-base text-slate-400">
-            <strong className="text-white">{pelada.confirmedPlayerIds.length}</strong> confirmados ·{' '}
-            <strong className="text-white">{matchCount}</strong> {matchCount === 1 ? 'jogo' : 'jogos'}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {isAdmin && (
-            <button
-              disabled={busyAction}
-              onClick={handleDelete}
-              title="Excluir pelada"
-              aria-label="Excluir pelada"
-              className="group inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/[0.08] text-rose-300 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-rose-500/15 hover:border-rose-400/60 hover:text-rose-200 active:scale-95 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Trash2 className="w-[18px] h-[18px] transition group-hover:-rotate-6" strokeWidth={2.25} />
-              <span className="hidden sm:inline">Excluir</span>
-            </button>
-          )}
-          {!isFinished && pelada.votingStatus === 'open' && (
-            <button onClick={() => setActiveSection('votacoes')} className={primaryBtn}>
-              <Vote className="w-4 h-4" /> Votar
-            </button>
-          )}
-        </div>
-      </div>
-
-      <PeladaStepper value={subTab} onChange={setSubTab} progress={progress} />
 
       <NextStepHint
         pelada={pelada}
@@ -174,10 +191,10 @@ export const HomePeladaPage: React.FC = () => {
       {/* PELADA ENCERRADA: ações fixas no rodapé, como nas outras etapas */}
       {isFinished && (
         <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 z-10">
-          <div className="flex gap-2 p-2 rounded-xl bg-surface/95 border border-white/10 shadow-lg backdrop-blur">
+          <div className="flex gap-2 p-2 rounded-xl bg-surface border border-line shadow-pop">
             <button
               onClick={() => setCeremonyPeladaId(pelada.id)}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-sm font-bold transition cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-500 text-slate-950 text-sm font-semibold transition-colors cursor-pointer"
             >
               <Trophy className="w-4 h-4" /> Ver resumo
             </button>
@@ -186,7 +203,7 @@ export const HomePeladaPage: React.FC = () => {
                 disabled={busyAction}
                 onClick={() => runAction(() => babaService.reopenPelada(pelada.id), 'Pelada reaberta para correções')}
                 title="Reabrir para correções"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-white/15 text-slate-200 hover:bg-white/[0.06] text-sm font-semibold transition cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-line text-slate-200 hover:bg-surface-2 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
               >
                 <RotateCcw className="w-4 h-4" /> Reabrir
               </button>

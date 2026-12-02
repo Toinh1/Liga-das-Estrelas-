@@ -164,7 +164,7 @@ export const CreatePeladaModal: React.FC = () => {
                   type="button"
                   onClick={() => toggleLine(line.id)}
                   className={`p-2.5 rounded-xl border flex items-center justify-between transition cursor-pointer ${
-                    active ? 'border-lime-400 bg-lime-400/10' : 'border-white/10 bg-surface-2 opacity-55'
+                    active ? 'border-lime-400 bg-lime-400/10' : 'border-line bg-surface-2 opacity-55'
                   }`}
                 >
                   <LineBadge line={line} size="sm" />
@@ -182,7 +182,7 @@ export const CreatePeladaModal: React.FC = () => {
             aria-expanded={showImport}
             className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border text-sm font-extrabold transition cursor-pointer active:scale-[0.98] ${
               showImport
-                ? 'bg-white/[0.06] border-white/10 text-slate-200 hover:bg-white/10'
+                ? 'bg-white/[0.06] border-line text-slate-200 hover:bg-white/10'
                 : 'bg-lime-400/10 border-lime-400/40 text-lime-300 hover:bg-lime-400/20'
             }`}
           >
