@@ -7,7 +7,7 @@
       // Tema do app: Claro (padrão), Escuro ou Automático (segue o celular),
       // aplicado antes de desenhar para não piscar a cor errada
       try {
-        var t = localStorage.getItem('fb3_theme');
+        var t = localStorage.getItem('fb3_theme_v2');
         var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (t !== 'auto') document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
         document.addEventListener('DOMContentLoaded', function () {

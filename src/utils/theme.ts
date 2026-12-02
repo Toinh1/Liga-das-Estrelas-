@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 
-const KEY = 'fb3_theme';
+// v2: escolhas de antes do redesign foram descartadas, todo mundo volta ao Claro
+const KEY = 'fb3_theme_v2';
 
 export const THEME_LABEL: Record<ThemePref, string> = {
   auto: 'Automático',
