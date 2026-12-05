@@ -453,6 +453,11 @@ export const TeamsPanel: React.FC<{ pelada: Pelada; onConfirmed?: () => void }> 
               <section
                 key={line.id}
                 className={`rounded-xl bg-surface shadow-card border overflow-hidden ${draft ? 'border-dashed border-slate-700' : 'border-line'}`}
+                // Fundo leve na cor do time, com faixa da cor do lado esquerdo
+                style={{
+                  backgroundImage: `linear-gradient(${line.colorHex}1F, ${line.colorHex}1F)`,
+                  boxShadow: `inset 4px 0 0 ${line.colorHex}`,
+                }}
                 aria-label={line.name}
               >
                 <header className="px-4 py-3 border-b border-line flex items-center justify-between gap-2">

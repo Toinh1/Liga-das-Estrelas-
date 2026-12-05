@@ -324,6 +324,9 @@ export interface MatchInput {
   /** Defesas dos goleiros */
   homeSaves?: MatchScorerEntry[];
   awaySaves?: MatchScorerEntry[];
+  /** Pênaltis defendidos pelos goleiros */
+  homePenaltySaves?: MatchScorerEntry[];
+  awayPenaltySaves?: MatchScorerEntry[];
   /** Cortes (sem ficar com a bola) e desarmes (ficando com a bola) */
   homeCuts?: MatchScorerEntry[];
   awayCuts?: MatchScorerEntry[];
@@ -368,6 +371,9 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   const homeSaves = sanitizeEntries(input.homeSaves ?? []);
   const awaySaves = sanitizeEntries(input.awaySaves ?? []);
   if ([...homeSaves, ...awaySaves].some((e) => e.count > 99)) fail('Número de defesas fora do limite.');
+  const homePenaltySaves = sanitizeEntries(input.homePenaltySaves ?? []);
+  const awayPenaltySaves = sanitizeEntries(input.awayPenaltySaves ?? []);
+  if ([...homePenaltySaves, ...awayPenaltySaves].some((e) => e.count > 20)) fail('Número de pênaltis defendidos fora do limite.');
   const homeCuts = sanitizeEntries(input.homeCuts ?? []);
   const awayCuts = sanitizeEntries(input.awayCuts ?? []);
   const homeTackles = sanitizeEntries(input.homeTackles ?? []);
@@ -378,10 +384,6 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
 
   if (sum(homeScorers) > homeGoals || sum(awayScorers) > awayGoals) {
     fail('A soma dos gols individuais não pode passar do placar.');
-  }
-  // Assistência não depende de marcar o autor do gol: só não passa do placar
-  if (sum(homeAssists) > homeGoals || sum(awayAssists) > awayGoals) {
-    fail('Há mais assistências do que gols no placar.');
   }
 
   // Na correção de um jogo, vale a escalação gravada nele (os times podem ter mudado depois)
@@ -408,6 +410,12 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   if (homeSaves.some((e) => e.playerId !== homeKeeperId) || awaySaves.some((e) => e.playerId !== awayKeeperId)) {
     fail('Defesas só podem ser do goleiro de cada lado.');
   }
+  if (
+    homePenaltySaves.some((e) => e.playerId !== homeKeeperId) ||
+    awayPenaltySaves.some((e) => e.playerId !== awayKeeperId)
+  ) {
+    fail('Pênaltis defendidos só podem ser do goleiro de cada lado.');
+  }
 
   return {
     pelada,
@@ -422,6 +430,8 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
       awayAssists,
       homeSaves,
       awaySaves,
+      homePenaltySaves,
+      awayPenaltySaves,
       homeCuts,
       awayCuts,
       homeTackles,
@@ -686,6 +696,10 @@ export const babaService = {
             ...m.awayScorers,
             ...m.homeAssists,
             ...m.awayAssists,
+            ...(m.homeSaves ?? []),
+            ...(m.awaySaves ?? []),
+            ...(m.homePenaltySaves ?? []),
+            ...(m.awayPenaltySaves ?? []),
             ...(m.homeCuts ?? []),
             ...(m.awayCuts ?? []),
             ...(m.homeTackles ?? []),

@@ -164,6 +164,9 @@ export interface MatchRecord {
   /** Defesas dos goleiros (vazio em jogos antigos). */
   homeSaves?: MatchScorerEntry[];
   awaySaves?: MatchScorerEntry[];
+  /** Pênaltis defendidos pelos goleiros (vazio em jogos antigos). */
+  homePenaltySaves?: MatchScorerEntry[];
+  awayPenaltySaves?: MatchScorerEntry[];
   /** Cortes: tirou a bola do adversário sem ficar com a posse (vazio em jogos antigos). */
   homeCuts?: MatchScorerEntry[];
   awayCuts?: MatchScorerEntry[];
@@ -291,6 +294,8 @@ export interface PlayerRoundPerformance {
   assists: number;
   /** Defesas (goleiro) */
   saves: number;
+  /** Pênaltis defendidos (goleiro) */
+  penaltySaves: number;
   /** Cortes (sem ficar com a bola) */
   cuts: number;
   /** Desarmes (ficando com a bola) */
@@ -314,6 +319,8 @@ export interface PlayerComputedStats {
   assists: number;
   /** Defesas (goleiro) */
   saves: number;
+  /** Pênaltis defendidos (goleiro) */
+  penaltySaves: number;
   /** Cortes (sem ficar com a bola) */
   cuts: number;
   /** Desarmes (ficando com a bola) */

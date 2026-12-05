@@ -34,6 +34,8 @@ export interface LiveMatchState {
   awayAssists?: Record<string, number>;
   homeSaves?: Record<string, number>;
   awaySaves?: Record<string, number>;
+  homePenaltySaves?: Record<string, number>;
+  awayPenaltySaves?: Record<string, number>;
   homeCuts?: Record<string, number>;
   awayCuts?: Record<string, number>;
   homeTackles?: Record<string, number>;

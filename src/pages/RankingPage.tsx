@@ -183,7 +183,7 @@ export const RankingPage: React.FC = () => {
           )}
           <p className="text-[11px] text-slate-500 px-1">
             {metric === 'geral' &&
-              `Pontuação: gol ${fmtPts(SCORE_WEIGHTS.goal)} • assistência ${fmtPts(SCORE_WEIGHTS.assist)} • desarme ${fmtPts(SCORE_WEIGHTS.tackle)} • corte ${fmtPts(SCORE_WEIGHTS.cut)} • vitória ${fmtPts(SCORE_WEIGHTS.win)} • voto de Melhor da Pelada ${fmtPts(SCORE_WEIGHTS.bestPlayerVote)}.`}
+              `Pontuação: gol ${fmtPts(SCORE_WEIGHTS.goal)} • assistência ${fmtPts(SCORE_WEIGHTS.assist)} • desarme ${fmtPts(SCORE_WEIGHTS.tackle)} • corte ${fmtPts(SCORE_WEIGHTS.cut)} • defesa ${fmtPts(SCORE_WEIGHTS.save)} • pênalti defendido ${fmtPts(SCORE_WEIGHTS.penaltySave)} • vitória ${fmtPts(SCORE_WEIGHTS.win)} • voto de Melhor da Pelada ${fmtPts(SCORE_WEIGHTS.bestPlayerVote)}.`}
             {metric === 'desarmes' && 'Desarme: tirou a bola do adversário e ficou com a posse.'}
             {metric === 'cortes' && 'Corte: tirou a bola do adversário, mas sem ficar com a posse.'}
             {metric === 'aproveitamento' &&

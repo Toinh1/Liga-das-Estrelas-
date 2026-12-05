@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Edit3, Flag, Plus, Swords, Timer, Trash2, X } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService } from '../../services/babaService';
-import type { LineTeam, MatchRecord, MatchScorerEntry, Pelada } from '../../types/domain';
+import type { LineTeam, MatchRecord, MatchScorerEntry, Pelada, Player } from '../../types/domain';
 import { computePeladaStandings, findTopTie } from '../../utils/statsEngine';
 import { StandingsTable } from '../StandingsTable';
-import { playerLabel } from '../ui';
+import { LevelBadge, playerLabel } from '../ui';
+import { lineKeeperId } from '../../utils/keepers';
 import { MatchEditorModal } from './MatchEditorModal';
 import { elapsedOf, formatClock, loadLive, type LiveMatchState } from './liveMatch';
 
@@ -22,7 +23,11 @@ const LiveClock: React.FC<{ live: LiveMatchState }> = ({ live }) => {
 
 const shortLine = (l?: LineTeam) => (l ? l.name.replace(/^linha\s+/i, '') : 'Linha removida');
 
-export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void }> = ({ pelada, onClosePelada }) => {
+export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void; hint?: React.ReactNode }> = ({
+  pelada,
+  onClosePelada,
+  hint,
+}) => {
   const { snapshot, isAdmin, runAction, busyAction } = useBaba();
   const [editor, setEditor] = useState<{ match?: MatchRecord; preset?: { homeLineId: string; awayLineId: string } } | null>(null);
   const [tieOpen, setTieOpen] = useState(false);
@@ -76,7 +81,61 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
   return (
     <div className="space-y-6">
       {/* 1. CLASSIFICAÇÃO */}
-      <StandingsTable rows={standings} finished={isFinished} title="Classificação da pelada" />
+      <StandingsTable rows={standings} finished={isFinished} title="Classificação da Pelada" />
+
+      {/* Times da pelada, bem compactos (no lugar da dica do passo); sem times ainda, mostra a dica */}
+      {lines.some((l) => (pelada.lineRosters[l.id] ?? []).length > 0) ? (
+        <section className="rounded-xl bg-surface border border-line shadow-card p-2.5">
+          <h3 className="px-1 pb-2.5 text-[15px] font-semibold text-white">Times da Pelada</h3>
+          <div className="grid grid-cols-2 gap-2.5">
+            {lines.map((l, idx) => {
+              const roster = (pelada.lineRosters[l.id] ?? [])
+                .map((id) => playerMap.get(id))
+                .filter((p): p is Player => Boolean(p));
+              const gk = lineKeeperId(pelada, l.id, roster);
+              // Admin: em sequência de nível (1 → 6). Jogador: goleiro primeiro (sem revelar níveis pela ordem)
+              const ordered = isAdmin
+                ? [...roster].sort((a, b) => a.skillLevel - b.skillLevel || playerLabel(a).localeCompare(playerLabel(b), 'pt-BR'))
+                : gk
+                ? [...roster.filter((p) => p.id === gk), ...roster.filter((p) => p.id !== gk)]
+                : roster;
+              return (
+                <div
+                  key={l.id}
+                  className="min-w-0 rounded-lg px-2.5 py-2.5"
+                  style={{ backgroundColor: `${l.colorHex}1A`, boxShadow: `inset 3px 0 0 ${l.colorHex}` }}
+                >
+                  <div className="flex items-center gap-2 pl-1 mb-1.5">
+                    <span
+                      className="w-5 h-5 rounded-full shrink-0 inline-flex items-center justify-center text-[11px] font-bold tabular-nums ring-1 ring-inset ring-black/10"
+                      style={{ backgroundColor: l.colorHex, color: l.textColorHex }}
+                      aria-label={`Linha ${idx + 1}`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="text-[15px] font-bold text-white truncate">{l.name}</span>
+                  </div>
+                  <ul className="pl-1 text-[13px] leading-[1.55] text-slate-300">
+                    {ordered.map((p) => (
+                      <li key={p.id} className="flex items-center gap-1.5 min-w-0">
+                        {/* Nível só para o admin, como na aba Times */}
+                        {isAdmin && <LevelBadge level={p.skillLevel} compact />}
+                        <span className="truncate">
+                          {p.id === gk && <span aria-label="Goleiro">🧤 </span>}
+                          {playerLabel(p)}
+                        </span>
+                      </li>
+                    ))}
+                    {ordered.length === 0 && <li className="text-slate-500">Sem jogadores</li>}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        hint
+      )}
 
       {/* 2. JOGOS */}
       <section className="space-y-2.5">
@@ -96,6 +155,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               const goals = [names(m.homeScorers), names(m.awayScorers)].filter(Boolean).join(' · ');
               const assists = [names(m.homeAssists), names(m.awayAssists)].filter(Boolean).join(' · ');
               const saves = [names(m.homeSaves ?? []), names(m.awaySaves ?? [])].filter(Boolean).join(' · ');
+              const penSaves = [names(m.homePenaltySaves ?? []), names(m.awayPenaltySaves ?? [])].filter(Boolean).join(' · ');
               const tackles = [names(m.homeTackles ?? []), names(m.awayTackles ?? [])].filter(Boolean).join(' · ');
               const cuts = [names(m.homeCuts ?? []), names(m.awayCuts ?? [])].filter(Boolean).join(' · ');
               const homeWon = m.homeGoals > m.awayGoals;
@@ -145,7 +205,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                       </div>
                     )}
                   </div>
-                  {(goals || assists || saves || tackles || cuts || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
+                  {(goals || assists || saves || penSaves || tackles || cuts || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
                     <div className="pl-9 text-xs text-slate-400 space-y-0.5">
                       {m.durationSec ? (
                         <p className="inline-flex items-center gap-1 text-slate-500">
@@ -167,6 +227,11 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                       {saves && (
                         <p>
                           <span className="text-slate-500">🧤 Defesas:</span> {saves}
+                        </p>
+                      )}
+                      {penSaves && (
+                        <p>
+                          <span className="text-slate-500">🥅 Pênaltis defendidos:</span> {penSaves}
                         </p>
                       )}
                       {tackles && (

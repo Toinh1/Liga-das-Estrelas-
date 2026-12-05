@@ -447,6 +447,7 @@ export function computeAllPlayersStats(
       goals: 0,
       assists: 0,
       saves: 0,
+      penaltySaves: 0,
       cuts: 0,
       tackles: 0,
       lineTitles: 0,
@@ -471,11 +472,15 @@ export function computeAllPlayersStats(
       let matchDraws = 0;
       let matchLosses = 0;
       let playerSaves = 0;
+      let playerPenaltySaves = 0;
       let playerCuts = 0;
       let playerTackles = 0;
       for (const m of matchesByPelada.get(pelada.id) ?? []) {
         for (const sv of [...(m.homeSaves ?? []), ...(m.awaySaves ?? [])]) {
           if (sv.playerId === player.id) playerSaves += sv.count;
+        }
+        for (const ps of [...(m.homePenaltySaves ?? []), ...(m.awayPenaltySaves ?? [])]) {
+          if (ps.playerId === player.id) playerPenaltySaves += ps.count;
         }
         for (const c of [...(m.homeCuts ?? []), ...(m.awayCuts ?? [])]) {
           if (c.playerId === player.id) playerCuts += c.count;
@@ -499,6 +504,7 @@ export function computeAllPlayersStats(
         playerGoals === 0 &&
         playerAssists === 0 &&
         playerSaves === 0 &&
+        playerPenaltySaves === 0 &&
         playerCuts === 0 &&
         playerTackles === 0 &&
         roundMatchesPlayed === 0 &&
@@ -511,6 +517,7 @@ export function computeAllPlayersStats(
       acc.goals += playerGoals;
       acc.assists += playerAssists;
       acc.saves += playerSaves;
+      acc.penaltySaves += playerPenaltySaves;
       acc.cuts += playerCuts;
       acc.tackles += playerTackles;
       acc.matchesPlayed += roundMatchesPlayed;
@@ -541,6 +548,7 @@ export function computeAllPlayersStats(
         goals: playerGoals,
         assists: playerAssists,
         saves: playerSaves,
+        penaltySaves: playerPenaltySaves,
         cuts: playerCuts,
         tackles: playerTackles,
         matchWins,
@@ -562,6 +570,7 @@ export function computeAllPlayersStats(
       goals: acc.goals,
       assists: acc.assists,
       saves: acc.saves,
+      penaltySaves: acc.penaltySaves,
       cuts: acc.cuts,
       tackles: acc.tackles,
       efficiency: acc.matchesPlayed > 0 ? Math.round((pointsWon / (acc.matchesPlayed * 3)) * 100) : 0,

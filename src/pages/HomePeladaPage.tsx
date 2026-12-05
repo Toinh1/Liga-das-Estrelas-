@@ -75,6 +75,14 @@ export const HomePeladaPage: React.FC = () => {
   const status = STATUS_LABEL[pelada.status];
   const season = snapshot.seasons.find((s) => s.id === pelada.seasonId);
   const progress = getPeladaProgress(pelada, snapshot.matches);
+  const stepHint = (
+    <NextStepHint
+      pelada={pelada}
+      progress={progress}
+      isAdmin={isAdmin}
+      isConfirmed={pelada.confirmedPlayerIds.includes(user.playerId)}
+    />
+  );
   const goTo = (tab: SubTab) => {
     setSubTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -187,19 +195,15 @@ export const HomePeladaPage: React.FC = () => {
         </div>
       )}
 
-      <NextStepHint
-        pelada={pelada}
-        progress={progress}
-        isAdmin={isAdmin}
-        isConfirmed={pelada.confirmedPlayerIds.includes(user.playerId)}
-      />
+      {/* Na aba Jogos a dica vai para baixo da classificação */}
+      {subTab !== 'jogos' && stepHint}
 
       <div className="animate-fade-in" key={subTab}>
         {subTab === 'presenca' && (
           <PresencePanel pelada={pelada} onGoToTeams={isAdmin ? () => goTo('times') : undefined} />
         )}
         {subTab === 'times' && <TeamsPanel pelada={pelada} onConfirmed={() => goTo('jogos')} />}
-        {subTab === 'jogos' && <MatchesPanel pelada={pelada} onClosePelada={isAdmin ? handleClose : undefined} />}
+        {subTab === 'jogos' && <MatchesPanel pelada={pelada} onClosePelada={isAdmin ? handleClose : undefined} hint={stepHint} />}
         {subTab === 'gols' && <GoalsPanel pelada={pelada} />}
       </div>
 

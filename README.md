@@ -103,7 +103,7 @@ históricos anteriores ao registro por partida) · `votes` · `awards` · `photo
 - **Classificação:** vitória 3, empate 1, derrota 0; desempate por vitórias, saldo e gols marcados.
   Sem jogos, não há campeão.
 - **Pontuação (Craque do mês/temporada e Ranking geral):** gol 3, assistência 2, desarme 1,
-  corte 0,5, vitória 1, voto de Melhor da Pelada 5. Desarme = tirou a bola do adversário e ficou com
+  corte 0,5, defesa 0,5, pênalti defendido 3, vitória 1, voto de Melhor da Pelada 5. Desarme = tirou a bola do adversário e ficou com
   a posse; corte = tirou a bola sem ficar com a posse.
 - **Melhor goleiro do período:** mais votos de Melhor Goleiro. **Revelação:** escolha do admin.
 - **Elegibilidade:** prêmios do período e ranking de aproveitamento exigem presença em ≥ 50% das

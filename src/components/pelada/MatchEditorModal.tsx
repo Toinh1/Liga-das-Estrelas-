@@ -132,11 +132,12 @@ const Counter: React.FC<{
 };
 
 const STAT_HELP: { name: string; pts: string; text: string }[] = [
-  { name: 'Gols', pts: '3 pts', text: 'Fez o gol.' },
-  { name: 'Assist.', pts: '2 pts', text: 'Deu o último passe para o gol.' },
-  { name: 'Desarme', pts: '1 pt', text: 'Tirou a bola do adversário e ficou com a posse.' },
-  { name: 'Corte', pts: '0,5 pt', text: 'Tirou a bola do adversário, mas sem ficar com ela (afastou, chutou para fora, desviou).' },
-  { name: '🧤 Defesas', pts: 'só no perfil', text: 'Só para quem está no gol: defendeu uma bola que ia entrar.' },
+  { name: '⚽ Gols', pts: '3 pts', text: 'Fez o gol.' },
+  { name: '🎯 Assist.', pts: '2 pts', text: 'Deu o último passe para o gol.' },
+  { name: '🛡️ Desarme', pts: '1 pt', text: 'Tirou a bola do adversário e ficou com a posse.' },
+  { name: '✂️ Corte', pts: '0,5 pt', text: 'Tirou a bola do adversário, mas sem ficar com ela (afastou, chutou para fora, desviou).' },
+  { name: '🧤 Defesas', pts: '0,5 pt', text: 'Só para quem está no gol: defendeu uma bola que ia entrar.' },
+  { name: '🥅 Pênaltis defendidos', pts: '3 pts', text: 'Só para quem está no gol: defendeu a cobrança de pênalti. Conta só aqui, não soma também em Defesas.' },
 ];
 
 /** Lupinha que abre a explicação de cada contador. */
@@ -217,6 +218,8 @@ export const MatchEditorModal: React.FC<{
   const [awayAssists, setAwayAssists] = useState<Counts>(match ? toCounts(match.awayAssists) : saved?.awayAssists ?? {});
   const [homeSaves, setHomeSaves] = useState<Counts>(match ? toCounts(match.homeSaves ?? []) : saved?.homeSaves ?? {});
   const [awaySaves, setAwaySaves] = useState<Counts>(match ? toCounts(match.awaySaves ?? []) : saved?.awaySaves ?? {});
+  const [homePenSaves, setHomePenSaves] = useState<Counts>(match ? toCounts(match.homePenaltySaves ?? []) : saved?.homePenaltySaves ?? {});
+  const [awayPenSaves, setAwayPenSaves] = useState<Counts>(match ? toCounts(match.awayPenaltySaves ?? []) : saved?.awayPenaltySaves ?? {});
   // Corte: tirou a bola sem ficar com ela · Desarme: tirou a bola e ficou com ela
   const [homeCuts, setHomeCuts] = useState<Counts>(match ? toCounts(match.homeCuts ?? []) : saved?.homeCuts ?? {});
   const [awayCuts, setAwayCuts] = useState<Counts>(match ? toCounts(match.awayCuts ?? []) : saved?.awayCuts ?? {});
@@ -229,6 +232,8 @@ export const MatchEditorModal: React.FC<{
     setAwayAssists({});
     setHomeSaves({});
     setAwaySaves({});
+    setHomePenSaves({});
+    setAwayPenSaves({});
     setHomeCuts({});
     setAwayCuts({});
     setHomeTackles({});
@@ -264,6 +269,7 @@ export const MatchEditorModal: React.FC<{
       setHomeScorers({});
       setHomeAssists({});
       setHomeSaves({});
+      setHomePenSaves({});
       setHomeCuts({});
       setHomeTackles({});
       setHomeKeeper(defaultKeeper(lineId));
@@ -273,6 +279,7 @@ export const MatchEditorModal: React.FC<{
       setAwayScorers({});
       setAwayAssists({});
       setAwaySaves({});
+      setAwayPenSaves({});
       setAwayCuts({});
       setAwayTackles({});
       setAwayKeeper(defaultKeeper(lineId));
@@ -308,6 +315,8 @@ export const MatchEditorModal: React.FC<{
       awayAssists: toEntries(awayAssists),
       homeSaves: homeKeeper ? toEntries(homeSaves).filter((e) => e.playerId === homeKeeper) : [],
       awaySaves: awayKeeper ? toEntries(awaySaves).filter((e) => e.playerId === awayKeeper) : [],
+      homePenaltySaves: homeKeeper ? toEntries(homePenSaves).filter((e) => e.playerId === homeKeeper) : [],
+      awayPenaltySaves: awayKeeper ? toEntries(awayPenSaves).filter((e) => e.playerId === awayKeeper) : [],
       homeCuts: toEntries(homeCuts),
       awayCuts: toEntries(awayCuts),
       homeTackles: toEntries(homeTackles),
@@ -392,15 +401,10 @@ export const MatchEditorModal: React.FC<{
     const next = { ...live, [field]: value };
     if (side === 'home') setHomeGoals(value);
     else setAwayGoals(value);
-    // Tirou um gol: autores e assistências não podem passar do placar
+    // Tirou um gol: autores não podem passar do placar (assistência é livre)
     if (delta < 0) {
-      if (side === 'home') {
-        setHomeScorers((c) => trimTo(c, value));
-        setHomeAssists((c) => trimTo(c, value));
-      } else {
-        setAwayScorers((c) => trimTo(c, value));
-        setAwayAssists((c) => trimTo(c, value));
-      }
+      if (side === 'home') setHomeScorers((c) => trimTo(c, value));
+      else setAwayScorers((c) => trimTo(c, value));
     }
     if (delta > 0 && value >= GOALS_TO_WIN) finishLive(next, 'goals');
     else persist(next);
@@ -426,8 +430,8 @@ export const MatchEditorModal: React.FC<{
   // Guarda os autores junto da partida ao vivo (não se perdem se a tela fechar)
   useEffect(() => {
     if (match || !live) return;
-    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeperId: homeKeeper, awayKeeperId: awayKeeper });
-  }, [live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeper, awayKeeper]); // eslint-disable-line react-hooks/exhaustive-deps
+    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homePenaltySaves: homePenSaves, awayPenaltySaves: awayPenSaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeperId: homeKeeper, awayKeeperId: awayKeeper });
+  }, [live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homePenSaves, awayPenSaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeper, awayKeeper]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Relógio da tela + fim automático pelo tempo
   useEffect(() => {
@@ -472,10 +476,11 @@ export const MatchEditorModal: React.FC<{
     const line = lineById.get(lineId);
     const roster = rosterOf(lineId);
     const scored = total(scorers);
-    const assisted = total(assists);
     const missing = goals - scored;
     const saves = side === 'home' ? homeSaves : awaySaves;
     const setSaves = side === 'home' ? setHomeSaves : setAwaySaves;
+    const penSaves = side === 'home' ? homePenSaves : awayPenSaves;
+    const setPenSaves = side === 'home' ? setHomePenSaves : setAwayPenSaves;
     const cuts = side === 'home' ? homeCuts : awayCuts;
     const setCuts = side === 'home' ? setHomeCuts : setAwayCuts;
     const tackles = side === 'home' ? homeTackles : awayTackles;
@@ -483,6 +488,8 @@ export const MatchEditorModal: React.FC<{
     const keeperId = side === 'home' ? homeKeeper : awayKeeper;
     const setKeeper = side === 'home' ? setHomeKeeper : setAwayKeeper;
     const hasKeeper = roster.length > 0;
+    // Quem está no gol aparece sempre em primeiro na lista
+    const rows = keeperId ? [...roster.filter((p) => p.id === keeperId), ...roster.filter((p) => p.id !== keeperId)] : roster;
     return (
       <div key={side} className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -518,7 +525,7 @@ export const MatchEditorModal: React.FC<{
                 ))}
               </select>
             </label>
-            {roster.map((p) => (
+            {rows.map((p) => (
               <div
                 key={p.id}
                 className="flex flex-col gap-2 px-3 py-2.5"
@@ -533,7 +540,7 @@ export const MatchEditorModal: React.FC<{
                   {p.id === keeperId && <GkTag />}
                 </div>
                 <Counter
-                  label="Gols"
+                  label="⚽ Gols"
                   aria={`gols de ${playerLabel(p)}`}
                   value={scorers[p.id] || 0}
                   max={liveMode ? 99 : (scorers[p.id] || 0) + Math.max(0, missing)}
@@ -544,29 +551,28 @@ export const MatchEditorModal: React.FC<{
                   }}
                 />
                 <Counter
-                  label="Assist."
+                  label="🎯 Assist."
                   aria={`assistências de ${playerLabel(p)}`}
                   tone="sky"
                   value={assists[p.id] || 0}
-                  max={(assists[p.id] || 0) + Math.max(0, goals - assisted)}
                   onChange={(v) => setAssists({ ...assists, [p.id]: v })}
                 />
                 <Counter
-                  label="Corte"
+                  label="✂️ Corte"
                   aria={`cortes de ${playerLabel(p)}`}
                   tone="slate"
                   value={cuts[p.id] || 0}
                   onChange={(v) => setCuts({ ...cuts, [p.id]: v })}
                 />
                 <Counter
-                  label="Desarme"
+                  label="🛡️ Desarme"
                   aria={`desarmes de ${playerLabel(p)}`}
                   tone="slate"
                   value={tackles[p.id] || 0}
                   onChange={(v) => setTackles({ ...tackles, [p.id]: v })}
                 />
                 {p.id === keeperId && (
-                  <div>
+                  <>
                     <Counter
                       label="🧤 Defesas"
                       aria={`defesas de ${playerLabel(p)}`}
@@ -574,7 +580,15 @@ export const MatchEditorModal: React.FC<{
                       value={saves[p.id] || 0}
                       onChange={(v) => setSaves({ ...saves, [p.id]: v })}
                     />
-                  </div>
+                    <Counter
+                      label="🥅 Pênaltis defendidos"
+                      aria={`pênaltis defendidos por ${playerLabel(p)}`}
+                      tone="gold"
+                      value={penSaves[p.id] || 0}
+                      max={20}
+                      onChange={(v) => setPenSaves({ ...penSaves, [p.id]: v })}
+                    />
+                  </>
                 )}
               </div>
             ))}

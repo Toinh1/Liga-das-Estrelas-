@@ -54,8 +54,11 @@ export const PlayerDetailView: React.FC<{
     { icon: HandHelping, tone: 'sky', value: st?.assists ?? 0, label: 'Assistências' },
     { icon: ShieldCheck, tone: 'emerald', value: st?.tackles ?? 0, label: 'Desarmes' },
     { icon: Scissors, tone: 'slate', value: st?.cuts ?? 0, label: 'Cortes' },
-    ...(player.position === 'Goleiro' || (st?.saves ?? 0) > 0
-      ? [{ icon: Shield, tone: 'yellow' as TileTone, value: st?.saves ?? 0, label: 'Defesas' }]
+    ...(player.position === 'Goleiro' || (st?.saves ?? 0) > 0 || (st?.penaltySaves ?? 0) > 0
+      ? [
+          { icon: Shield, tone: 'yellow' as TileTone, value: st?.saves ?? 0, label: 'Defesas' },
+          { icon: Shield, tone: 'emerald' as TileTone, value: st?.penaltySaves ?? 0, label: 'Pênaltis defendidos' },
+        ]
       : []),
     { icon: Gauge, tone: 'slate', value: (st?.goalsPerMatch ?? 0).toFixed(2).replace('.', ','), label: 'Gols / partida' },
     { icon: Percent, tone: 'emerald', value: `${st?.efficiency ?? 0}%`, label: 'Aproveitamento' },
@@ -221,9 +224,22 @@ export const PlayerDetailView: React.FC<{
                   }}
                   className="snap-start shrink-0 w-[150px] p-3 rounded-2xl bg-surface shadow-card border border-line text-left space-y-2.5 hover:border-lime-400/30 transition cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-[10px] text-slate-500">
+                  <div className="flex items-center justify-between gap-1 text-[10px] text-slate-500">
                     <span>{shortDay(h.date)}</span>
-                    {h.wonChampionship && <Trophy className="w-3.5 h-3.5 text-yellow-400" />}
+                    <span className="flex items-center gap-0.5">
+                      {h.awards.map((a) => (
+                        <span key={a} title={AWARD_LABEL[a]} className="inline-flex">
+                          {a === 'best_player' ? (
+                            <Star className="w-3.5 h-3.5 text-yellow-300" />
+                          ) : a === 'best_goalkeeper' ? (
+                            <Shield className="w-3.5 h-3.5 text-sky-300" />
+                          ) : (
+                            <Flame className="w-3.5 h-3.5 text-lime-400" />
+                          )}
+                        </span>
+                      ))}
+                      {h.wonChampionship && <Trophy className="w-3.5 h-3.5 text-yellow-400" />}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     {line ? (
@@ -243,22 +259,18 @@ export const PlayerDetailView: React.FC<{
                     <span className="text-slate-400">{h.matchDraws}E</span>
                     <span className="text-rose-400">{h.matchLosses}D</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="text-lime-400 font-bold">{h.goals} G</span>
-                    <span className="text-sky-400 font-bold">{h.assists} A</span>
-                    <span className="ml-auto">
-                      {h.awards.map((a) => (
-                        <span key={a} title={AWARD_LABEL[a]} className="inline-flex">
-                          {a === 'best_player' ? (
-                            <Star className="w-3.5 h-3.5 text-yellow-300" />
-                          ) : a === 'best_goalkeeper' ? (
-                            <Shield className="w-3.5 h-3.5 text-sky-300" />
-                          ) : (
-                            <Flame className="w-3.5 h-3.5 text-lime-400" />
-                          )}
-                        </span>
-                      ))}
-                    </span>
+                  {/* Atuação da noite: gols, assistências, desarmes, cortes e defesas */}
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-2 border-t border-line text-[11px] text-slate-500 tabular-nums">
+                    <span><b className="text-lime-400">{h.goals}</b> gols</span>
+                    <span><b className="text-sky-400">{h.assists}</b> assist.</span>
+                    <span><b className="text-white">{h.tackles ?? 0}</b> desar.</span>
+                    <span><b className="text-white">{h.cuts ?? 0}</b> cortes</span>
+                    {(h.saves ?? 0) > 0 && (
+                      <span className="col-span-2">🧤 <b className="text-yellow-400">{h.saves}</b> defesas</span>
+                    )}
+                    {(h.penaltySaves ?? 0) > 0 && (
+                      <span className="col-span-2">🥅 <b className="text-yellow-400">{h.penaltySaves}</b> pên. defendido{h.penaltySaves > 1 ? 's' : ''}</span>
+                    )}
                   </div>
                 </button>
               );

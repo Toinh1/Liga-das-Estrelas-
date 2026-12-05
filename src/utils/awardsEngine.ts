@@ -3,7 +3,8 @@
  *
  * Regras definidas com a organização:
  *  - Pontuação (Craque do mês, Craque da temporada e Ranking geral):
- *      gol = 3, assistência = 2, desarme = 1, corte = 0,5, vitória = 1,
+ *      gol = 3, assistência = 2, desarme = 1, corte = 0,5, defesa = 0,5,
+ *      pênalti defendido = 3, vitória = 1,
  *      voto de Melhor da Pelada = 5.
  *  - Melhor goleiro: mais votos de Melhor Goleiro no período.
  *  - Revelação: escolhida manualmente pelo administrador na temporada.
@@ -19,6 +20,10 @@ export const SCORE_WEIGHTS = {
   tackle: 1,
   /** Corte: tirou a bola sem ficar com a posse. */
   cut: 0.5,
+  /** Defesa do goleiro. */
+  save: 0.5,
+  /** Pênalti defendido pelo goleiro. */
+  penaltySave: 3,
   win: 1,
   bestPlayerVote: 5,
 } as const;
@@ -83,6 +88,8 @@ export function computePlayerScores(
         st.assists * SCORE_WEIGHTS.assist +
         (st.tackles ?? 0) * SCORE_WEIGHTS.tackle +
         (st.cuts ?? 0) * SCORE_WEIGHTS.cut +
+        (st.saves ?? 0) * SCORE_WEIGHTS.save +
+        (st.penaltySaves ?? 0) * SCORE_WEIGHTS.penaltySave +
         st.matchWins * SCORE_WEIGHTS.win +
         bp * SCORE_WEIGHTS.bestPlayerVote,
     };
@@ -123,7 +130,7 @@ export function computePeriodAwards(input: {
     {
       id: 'craque',
       title: input.kind === 'month' ? 'Craque do Mês' : 'Craque da Temporada',
-      description: 'Maior pontuação: gol 3 • assistência 2 • desarme 1 • corte 0,5 • vitória 1 • voto de melhor 5',
+      description: 'Maior pontuação: gol 3 • assistência 2 • desarme 1 • corte 0,5 • defesa 0,5 • pênalti defendido 3 • vitória 1 • voto de melhor 5',
       winnerPlayerIds: craque.ids,
       value: craque.value,
       unit: 'pts',
