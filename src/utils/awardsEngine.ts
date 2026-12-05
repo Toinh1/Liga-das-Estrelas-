@@ -3,7 +3,8 @@
  *
  * Regras definidas com a organização:
  *  - Pontuação (Craque do mês, Craque da temporada e Ranking geral):
- *      gol = 3, assistência = 2, vitória = 1, voto de Melhor da Pelada = 5.
+ *      gol = 3, assistência = 2, desarme = 1, corte = 0,5, vitória = 1,
+ *      voto de Melhor da Pelada = 5.
  *  - Melhor goleiro: mais votos de Melhor Goleiro no período.
  *  - Revelação: escolhida manualmente pelo administrador na temporada.
  *  - Elegibilidade: presença em pelo menos 50% das peladas do período.
@@ -14,6 +15,10 @@ import type { PeladaVotingSummary, PlayerComputedStats } from '../types/domain';
 export const SCORE_WEIGHTS = {
   goal: 3,
   assist: 2,
+  /** Desarme: tirou a bola e ficou com a posse. */
+  tackle: 1,
+  /** Corte: tirou a bola sem ficar com a posse. */
+  cut: 0.5,
   win: 1,
   bestPlayerVote: 5,
 } as const;
@@ -40,6 +45,11 @@ export interface PeriodAward {
   winnerPlayerIds: string[];
   value: number;
   unit: string;
+}
+
+/** Pontos no jeito brasileiro: 7,5 (corte vale meio ponto). */
+export function fmtPts(n: number): string {
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 }
 
 /** Mínimo de presenças para concorrer: 50% das peladas do período (mínimo 1). */
@@ -71,6 +81,8 @@ export function computePlayerScores(
       score:
         st.goals * SCORE_WEIGHTS.goal +
         st.assists * SCORE_WEIGHTS.assist +
+        (st.tackles ?? 0) * SCORE_WEIGHTS.tackle +
+        (st.cuts ?? 0) * SCORE_WEIGHTS.cut +
         st.matchWins * SCORE_WEIGHTS.win +
         bp * SCORE_WEIGHTS.bestPlayerVote,
     };
@@ -111,7 +123,7 @@ export function computePeriodAwards(input: {
     {
       id: 'craque',
       title: input.kind === 'month' ? 'Craque do Mês' : 'Craque da Temporada',
-      description: 'Maior pontuação: gol 3 • assistência 2 • vitória 1 • voto de melhor 5',
+      description: 'Maior pontuação: gol 3 • assistência 2 • desarme 1 • corte 0,5 • vitória 1 • voto de melhor 5',
       winnerPlayerIds: craque.ids,
       value: craque.value,
       unit: 'pts',

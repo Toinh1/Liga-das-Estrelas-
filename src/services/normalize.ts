@@ -69,6 +69,10 @@ export function normalizeMatch(raw: Raw): MatchRecord {
     awayAssists: scorers(raw.awayAssists),
     homeSaves: scorers(raw.homeSaves),
     awaySaves: scorers(raw.awaySaves),
+    homeCuts: scorers(raw.homeCuts),
+    awayCuts: scorers(raw.awayCuts),
+    homeTackles: scorers(raw.homeTackles),
+    awayTackles: scorers(raw.awayTackles),
     homePlayerIds: arr<string>(raw.homePlayerIds),
     awayPlayerIds: arr<string>(raw.awayPlayerIds),
   };

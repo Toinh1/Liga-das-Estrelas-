@@ -3,7 +3,7 @@ import { Award, Crown, Flame, HandHelping, Shield, Sparkles, Star, Trophy } from
 import { EmptyState, PageHeader, PlayerAvatar, cardClass, playerLabel } from '../components/ui';
 import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
-import { computePeriodAwards, minParticipations, type PeriodAwardId } from '../utils/awardsEngine';
+import { computePeriodAwards, fmtPts, minParticipations, type PeriodAwardId } from '../utils/awardsEngine';
 import {
   computePlayersStatsForPeladas,
   filterPeladasByPeriod,
@@ -136,7 +136,7 @@ export const AwardsPage: React.FC = () => {
                       </div>
                       {a.value > 0 && (
                         <div className={`font-display font-extrabold text-sm ${style.color}`}>
-                          {a.value} {a.unit}
+                          {fmtPts(a.value)} {a.unit}
                         </div>
                       )}
                     </>

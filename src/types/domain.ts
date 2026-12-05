@@ -164,6 +164,12 @@ export interface MatchRecord {
   /** Defesas dos goleiros (vazio em jogos antigos). */
   homeSaves?: MatchScorerEntry[];
   awaySaves?: MatchScorerEntry[];
+  /** Cortes: tirou a bola do adversário sem ficar com a posse (vazio em jogos antigos). */
+  homeCuts?: MatchScorerEntry[];
+  awayCuts?: MatchScorerEntry[];
+  /** Desarmes: tirou a bola do adversário e ficou com a posse (vazio em jogos antigos). */
+  homeTackles?: MatchScorerEntry[];
+  awayTackles?: MatchScorerEntry[];
   /** Quem ficou no gol de cada lado neste jogo. */
   homeKeeperId?: string;
   awayKeeperId?: string;
@@ -285,6 +291,10 @@ export interface PlayerRoundPerformance {
   assists: number;
   /** Defesas (goleiro) */
   saves: number;
+  /** Cortes (sem ficar com a bola) */
+  cuts: number;
+  /** Desarmes (ficando com a bola) */
+  tackles: number;
   matchWins: number;
   matchDraws: number;
   matchLosses: number;
@@ -304,6 +314,10 @@ export interface PlayerComputedStats {
   assists: number;
   /** Defesas (goleiro) */
   saves: number;
+  /** Cortes (sem ficar com a bola) */
+  cuts: number;
+  /** Desarmes (ficando com a bola) */
+  tackles: number;
   /** Aproveitamento (%) = pontos conquistados / pontos disputados. */
   efficiency: number;
   goalsPerMatch: number;

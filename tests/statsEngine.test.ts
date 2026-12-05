@@ -336,3 +336,24 @@ test('defesas do goleiro somam no perfil, jogo a jogo', () => {
   assert.equal(stats.a2.saves, 0);
   assert.equal(stats.a1.history[0].saves, 4);
 });
+
+test('cortes e desarmes somam no perfil e entram na pontuação (corte 0,5 · desarme 1)', async () => {
+  const { computePlayerScores } = await import('../src/utils/awardsEngine.ts');
+  const ms = [
+    match('t1', 0, 0, {
+      homeCuts: [{ playerId: 'a2', count: 3 }],
+      homeTackles: [{ playerId: 'a2', count: 2 }],
+      awayTackles: [{ playerId: 'b1', count: 1 }],
+    }),
+    match('t2', 0, 0, { homeCuts: [{ playerId: 'a2', count: 1 }] }),
+  ];
+  const stats = computeAllPlayersStats(players, [pelada], lines, ms, [], []);
+  assert.equal(stats.a2.cuts, 4);
+  assert.equal(stats.a2.tackles, 2);
+  assert.equal(stats.b1.tackles, 1);
+  assert.equal(stats.a2.history[0].cuts, 4);
+  const scores = computePlayerScores(stats, {}, [pelada.id]);
+  // 2 empates (0 pts) + 4 cortes × 0,5 + 2 desarmes × 1 = 4
+  assert.equal(scores.a2.score, 4);
+  assert.equal(scores.b1.score, 1);
+});

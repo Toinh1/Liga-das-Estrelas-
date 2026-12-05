@@ -324,6 +324,11 @@ export interface MatchInput {
   /** Defesas dos goleiros */
   homeSaves?: MatchScorerEntry[];
   awaySaves?: MatchScorerEntry[];
+  /** Cortes (sem ficar com a bola) e desarmes (ficando com a bola) */
+  homeCuts?: MatchScorerEntry[];
+  awayCuts?: MatchScorerEntry[];
+  homeTackles?: MatchScorerEntry[];
+  awayTackles?: MatchScorerEntry[];
   /** Quem ficou no gol de cada lado */
   homeKeeperId?: string;
   awayKeeperId?: string;
@@ -363,6 +368,13 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   const homeSaves = sanitizeEntries(input.homeSaves ?? []);
   const awaySaves = sanitizeEntries(input.awaySaves ?? []);
   if ([...homeSaves, ...awaySaves].some((e) => e.count > 99)) fail('Número de defesas fora do limite.');
+  const homeCuts = sanitizeEntries(input.homeCuts ?? []);
+  const awayCuts = sanitizeEntries(input.awayCuts ?? []);
+  const homeTackles = sanitizeEntries(input.homeTackles ?? []);
+  const awayTackles = sanitizeEntries(input.awayTackles ?? []);
+  if ([...homeCuts, ...awayCuts, ...homeTackles, ...awayTackles].some((e) => e.count > 99)) {
+    fail('Número de cortes ou desarmes fora do limite.');
+  }
 
   if (sum(homeScorers) > homeGoals || sum(awayScorers) > awayGoals) {
     fail('A soma dos gols individuais não pode passar do placar.');
@@ -382,10 +394,10 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
   const awayPlayerIds = rosterFor(input.awayLineId);
   const outside = (entries: MatchScorerEntry[], roster: string[]) =>
     roster.length > 0 && entries.some((e) => !roster.includes(e.playerId));
-  if (outside([...homeScorers, ...homeAssists, ...homeSaves], homePlayerIds)) {
+  if (outside([...homeScorers, ...homeAssists, ...homeSaves, ...homeCuts, ...homeTackles], homePlayerIds)) {
     fail('Há jogador marcado que não pertence à linha mandante.');
   }
-  if (outside([...awayScorers, ...awayAssists, ...awaySaves], awayPlayerIds)) {
+  if (outside([...awayScorers, ...awayAssists, ...awaySaves, ...awayCuts, ...awayTackles], awayPlayerIds)) {
     fail('Há jogador marcado que não pertence à linha visitante.');
   }
   const keeper = (id: string | undefined, roster: string[]) =>
@@ -410,6 +422,10 @@ function validateMatch(input: MatchInput, existing?: MatchRecord) {
       awayAssists,
       homeSaves,
       awaySaves,
+      homeCuts,
+      awayCuts,
+      homeTackles,
+      awayTackles,
       homeKeeperId,
       awayKeeperId,
       homePlayerIds,
@@ -665,7 +681,16 @@ export const babaService = {
         (m) =>
           m.homePlayerIds.includes(playerId) ||
           m.awayPlayerIds.includes(playerId) ||
-          [...m.homeScorers, ...m.awayScorers, ...m.homeAssists, ...m.awayAssists].some(
+          [
+            ...m.homeScorers,
+            ...m.awayScorers,
+            ...m.homeAssists,
+            ...m.awayAssists,
+            ...(m.homeCuts ?? []),
+            ...(m.awayCuts ?? []),
+            ...(m.homeTackles ?? []),
+            ...(m.awayTackles ?? []),
+          ].some(
             (e) => e.playerId === playerId
           )
       ) ||

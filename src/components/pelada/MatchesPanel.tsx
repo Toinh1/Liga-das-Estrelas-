@@ -96,6 +96,8 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
               const goals = [names(m.homeScorers), names(m.awayScorers)].filter(Boolean).join(' · ');
               const assists = [names(m.homeAssists), names(m.awayAssists)].filter(Boolean).join(' · ');
               const saves = [names(m.homeSaves ?? []), names(m.awaySaves ?? [])].filter(Boolean).join(' · ');
+              const tackles = [names(m.homeTackles ?? []), names(m.awayTackles ?? [])].filter(Boolean).join(' · ');
+              const cuts = [names(m.homeCuts ?? []), names(m.awayCuts ?? [])].filter(Boolean).join(' · ');
               const homeWon = m.homeGoals > m.awayGoals;
               const awayWon = m.awayGoals > m.homeGoals;
               return (
@@ -143,7 +145,7 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                       </div>
                     )}
                   </div>
-                  {(goals || assists || saves || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
+                  {(goals || assists || saves || tackles || cuts || m.homeGoals + m.awayGoals > 0 || m.durationSec) && (
                     <div className="pl-9 text-xs text-slate-400 space-y-0.5">
                       {m.durationSec ? (
                         <p className="inline-flex items-center gap-1 text-slate-500">
@@ -165,6 +167,16 @@ export const MatchesPanel: React.FC<{ pelada: Pelada; onClosePelada?: () => void
                       {saves && (
                         <p>
                           <span className="text-slate-500">🧤 Defesas:</span> {saves}
+                        </p>
+                      )}
+                      {tackles && (
+                        <p>
+                          <span className="text-slate-500">Desarmes:</span> {tackles}
+                        </p>
+                      )}
+                      {cuts && (
+                        <p>
+                          <span className="text-slate-500">Cortes:</span> {cuts}
                         </p>
                       )}
                     </div>

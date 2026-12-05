@@ -2,7 +2,7 @@
  * Componentes visuais compartilhados (tema claro/escuro, segue o celular).
  */
 import React from 'react';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Crown, Medal, X } from 'lucide-react';
 import { BRAND, brandAsset } from '../brand';
 import { SKILL_MAX, type Player, type Season } from '../types/domain';
 import { formatMonthKey, type PeriodFilter } from '../utils/statsEngine';
@@ -172,22 +172,37 @@ export const GkTag: React.FC = () => (
   </span>
 );
 
-/** Posição na tabela: 1º ouro, 2º prata, 3º bronze; o resto em cinza. */
-export const PosMark: React.FC<{ pos: number }> = ({ pos }) => (
-  <span
-    className={`inline-flex w-6 h-6 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${
-      pos === 1
-        ? 'bg-yellow-400/15 text-yellow-400'
-        : pos === 2
-        ? 'bg-surface-3 text-slate-200'
-        : pos === 3
-        ? 'bg-orange-400/15 text-orange-400'
-        : 'text-slate-500'
-    }`}
-  >
-    {pos}
-  </span>
-);
+/**
+ * Posição na tabela: 1º coroa de ouro, 2º medalha de prata, 3º medalha de bronze;
+ * o resto (ou quem ainda não pontuou, com `medal={false}`) só com o número.
+ */
+const POS_MEDAL: Record<number, { Icon: typeof Crown; box: string; label: string }> = {
+  1: { Icon: Crown, box: 'bg-[#F5C518]/20 text-[#C99700]', label: '1º lugar' },
+  2: { Icon: Medal, box: 'bg-[#A8B0BA]/25 text-[#7C8794]', label: '2º lugar' },
+  3: { Icon: Medal, box: 'bg-[#CD7F32]/20 text-[#B0662A]', label: '3º lugar' },
+};
+
+export const PosMark: React.FC<{ pos: number; medal?: boolean }> = ({ pos, medal = true }) => {
+  const m = medal ? POS_MEDAL[pos] : undefined;
+  if (m) {
+    const { Icon } = m;
+    return (
+      <span
+        className={`inline-flex w-7 h-7 items-center justify-center rounded-lg ${m.box}`}
+        title={m.label}
+        role="img"
+        aria-label={m.label}
+      >
+        <Icon className="w-4 h-4" strokeWidth={2.4} fill="currentColor" fillOpacity={0.25} />
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex w-7 h-7 items-center justify-center rounded-md text-xs font-semibold tabular-nums text-slate-500">
+      {pos}
+    </span>
+  );
+};
 
 export const playerLabel = (p?: Player) => (p ? p.nickname || p.name : 'Jogador removido');
 

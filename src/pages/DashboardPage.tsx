@@ -5,7 +5,7 @@ import { PlayerAvatar, playerLabel } from '../components/ui';
 import { useBaba } from '../context/BabaContext';
 import { getPeladaProgress, type PeladaProgress } from '../components/pelada/PeladaSteps';
 import type { Pelada } from '../types/domain';
-import { computePeriodAwards } from '../utils/awardsEngine';
+import { computePeriodAwards, fmtPts } from '../utils/awardsEngine';
 import {
   computePlayersStatsForPeladas,
   filterPeladasByPeriod,
@@ -168,7 +168,7 @@ export const DashboardPage: React.FC = () => {
       tileCls: 'bg-yellow-400/15',
       title: 'Craque do mês',
       ids: view.craque?.winnerPlayerIds ?? [],
-      value: `${view.craque?.value ?? 0} pts`,
+      value: `${fmtPts(view.craque?.value ?? 0)} pts`,
       sub: view.lastMonth ? formatMonthKey(view.lastMonth) : '',
     },
   ];

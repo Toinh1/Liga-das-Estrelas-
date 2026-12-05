@@ -23,6 +23,8 @@ const METRICS: Record<Group, Metric[]> = {
     { label: 'Presenças', get: (s) => s?.participations ?? 0 },
     { label: 'Gols', get: (s) => s?.goals ?? 0 },
     { label: 'Assistências', get: (s) => s?.assists ?? 0 },
+    { label: 'Desarmes', get: (s) => s?.tackles ?? 0 },
+    { label: 'Cortes', get: (s) => s?.cuts ?? 0 },
     { label: 'Vitórias', get: (s) => s?.matchWins ?? 0 },
     { label: 'Aproveitamento', get: (s) => s?.efficiency ?? 0, format: pct },
     { label: 'Nível técnico (1 = melhor)', get: (_s, p) => p.skillLevel, lowerIsBetter: true, adminOnly: true },

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Flag, Minus, Pause, Play, Plus, RotateCcw, Timer } from 'lucide-react';
+import { Flag, Minus, Pause, Play, Plus, RotateCcw, Search, Timer } from 'lucide-react';
 import { useBaba } from '../../context/BabaContext';
 import { babaService, newId, type MatchInput } from '../../services/babaService';
 import type { LineTeam, MatchRecord, MatchScorerEntry, Pelada, Player } from '../../types/domain';
@@ -83,6 +83,93 @@ const Stepper: React.FC<{
   </div>
 );
 
+const COUNTER_TONE = {
+  lime: { num: 'text-lime-400', plus: 'bg-lime-400/15 text-lime-400 active:bg-lime-400/30', ring: 'border-lime-400/40' },
+  sky: { num: 'text-sky-400', plus: 'bg-sky-400/15 text-sky-400 active:bg-sky-400/30', ring: 'border-sky-400/40' },
+  gold: { num: 'text-yellow-400', plus: 'bg-yellow-400/15 text-yellow-300 active:bg-yellow-400/30', ring: 'border-yellow-400/40' },
+  slate: { num: 'text-white', plus: 'bg-white/[0.07] text-white active:bg-white/15', ring: 'border-white/25' },
+} as const;
+
+/** Contador compacto: [−] número + nome [+], para marcar lances de um jogador. */
+const Counter: React.FC<{
+  label: string;
+  aria: string;
+  value: number;
+  onChange: (v: number) => void;
+  max?: number;
+  tone?: keyof typeof COUNTER_TONE;
+}> = ({ label, aria, value, onChange, max = 99, tone = 'lime' }) => {
+  const t = COUNTER_TONE[tone];
+  return (
+    <div
+      className={`flex items-stretch h-12 rounded-lg border bg-surface-2/60 overflow-hidden transition-colors ${value > 0 ? t.ring : 'border-line'}`}
+      aria-label={aria}
+    >
+      <button
+        type="button"
+        disabled={value <= 0}
+        onClick={() => onChange(Math.max(0, value - 1))}
+        className="w-11 shrink-0 flex items-center justify-center text-slate-400 active:bg-white/10 disabled:opacity-30 cursor-pointer"
+        aria-label={`Diminuir ${aria}`}
+      >
+        <Minus className="w-4 h-4" />
+      </button>
+      <div className="flex-1 min-w-0 flex flex-col items-center justify-center leading-none">
+        <span className={`text-lg font-bold tabular-nums ${value > 0 ? t.num : 'text-slate-500'}`}>{value}</span>
+        <span className="mt-0.5 text-[11px] font-medium text-slate-500 truncate max-w-full">{label}</span>
+      </div>
+      <button
+        type="button"
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+        className={`w-11 shrink-0 flex items-center justify-center disabled:opacity-30 cursor-pointer ${t.plus}`}
+        aria-label={`Aumentar ${aria}`}
+      >
+        <Plus className="w-4 h-4" strokeWidth={2.6} />
+      </button>
+    </div>
+  );
+};
+
+const STAT_HELP: { name: string; pts: string; text: string }[] = [
+  { name: 'Gols', pts: '3 pts', text: 'Fez o gol.' },
+  { name: 'Assist.', pts: '2 pts', text: 'Deu o último passe para o gol.' },
+  { name: 'Desarme', pts: '1 pt', text: 'Tirou a bola do adversário e ficou com a posse.' },
+  { name: 'Corte', pts: '0,5 pt', text: 'Tirou a bola do adversário, mas sem ficar com ela (afastou, chutou para fora, desviou).' },
+  { name: '🧤 Defesas', pts: 'só no perfil', text: 'Só para quem está no gol: defendeu uma bola que ia entrar.' },
+];
+
+/** Lupinha que abre a explicação de cada contador. */
+const StatsHelp: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="text-left">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="mx-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface text-xs font-semibold text-slate-300 active:bg-white/10 cursor-pointer"
+      >
+        <Search className="w-3.5 h-3.5" strokeWidth={2.4} />
+        {open ? 'Fechar' : 'Dúvidas'}
+      </button>
+      {open && (
+        <dl className="mt-2 rounded-xl border border-line bg-surface divide-y divide-line">
+          {STAT_HELP.map((s) => (
+            <div key={s.name} className="px-3 py-2">
+              <dt className="flex items-center justify-between gap-2 text-[13px] font-bold text-white">
+                {s.name}
+                <span className="text-[11px] font-semibold text-slate-500">{s.pts}</span>
+              </dt>
+              <dd className="text-xs text-slate-400 mt-0.5">{s.text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+};
+
 type Step = 'setup' | 'live' | 'authors';
 
 const END_TEXT: Record<EndReason, string> = {
@@ -130,6 +217,11 @@ export const MatchEditorModal: React.FC<{
   const [awayAssists, setAwayAssists] = useState<Counts>(match ? toCounts(match.awayAssists) : saved?.awayAssists ?? {});
   const [homeSaves, setHomeSaves] = useState<Counts>(match ? toCounts(match.homeSaves ?? []) : saved?.homeSaves ?? {});
   const [awaySaves, setAwaySaves] = useState<Counts>(match ? toCounts(match.awaySaves ?? []) : saved?.awaySaves ?? {});
+  // Corte: tirou a bola sem ficar com ela · Desarme: tirou a bola e ficou com ela
+  const [homeCuts, setHomeCuts] = useState<Counts>(match ? toCounts(match.homeCuts ?? []) : saved?.homeCuts ?? {});
+  const [awayCuts, setAwayCuts] = useState<Counts>(match ? toCounts(match.awayCuts ?? []) : saved?.awayCuts ?? {});
+  const [homeTackles, setHomeTackles] = useState<Counts>(match ? toCounts(match.homeTackles ?? []) : saved?.homeTackles ?? {});
+  const [awayTackles, setAwayTackles] = useState<Counts>(match ? toCounts(match.awayTackles ?? []) : saved?.awayTackles ?? {});
   const resetAuthors = () => {
     setHomeScorers({});
     setAwayScorers({});
@@ -137,6 +229,10 @@ export const MatchEditorModal: React.FC<{
     setAwayAssists({});
     setHomeSaves({});
     setAwaySaves({});
+    setHomeCuts({});
+    setAwayCuts({});
+    setHomeTackles({});
+    setAwayTackles({});
   };
 
   const playerById = useMemo(() => new Map((snapshot?.players ?? []).map((p) => [p.id, p])), [snapshot]);
@@ -168,6 +264,8 @@ export const MatchEditorModal: React.FC<{
       setHomeScorers({});
       setHomeAssists({});
       setHomeSaves({});
+      setHomeCuts({});
+      setHomeTackles({});
       setHomeKeeper(defaultKeeper(lineId));
       if (lineId === awayLineId) setAwayLineId(lines.find((l) => l.id !== lineId)?.id ?? '');
     } else {
@@ -175,6 +273,8 @@ export const MatchEditorModal: React.FC<{
       setAwayScorers({});
       setAwayAssists({});
       setAwaySaves({});
+      setAwayCuts({});
+      setAwayTackles({});
       setAwayKeeper(defaultKeeper(lineId));
       if (lineId === homeLineId) setHomeLineId(lines.find((l) => l.id !== lineId)?.id ?? '');
     }
@@ -208,6 +308,10 @@ export const MatchEditorModal: React.FC<{
       awayAssists: toEntries(awayAssists),
       homeSaves: homeKeeper ? toEntries(homeSaves).filter((e) => e.playerId === homeKeeper) : [],
       awaySaves: awayKeeper ? toEntries(awaySaves).filter((e) => e.playerId === awayKeeper) : [],
+      homeCuts: toEntries(homeCuts),
+      awayCuts: toEntries(awayCuts),
+      homeTackles: toEntries(homeTackles),
+      awayTackles: toEntries(awayTackles),
       homeKeeperId: homeKeeper || undefined,
       awayKeeperId: awayKeeper || undefined,
       durationSec: live ? Math.round(elapsedOf(live) / 1000) : undefined,
@@ -322,8 +426,8 @@ export const MatchEditorModal: React.FC<{
   // Guarda os autores junto da partida ao vivo (não se perdem se a tela fechar)
   useEffect(() => {
     if (match || !live) return;
-    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeKeeperId: homeKeeper, awayKeeperId: awayKeeper });
-  }, [live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeKeeper, awayKeeper]); // eslint-disable-line react-hooks/exhaustive-deps
+    saveLive(pelada.id, { ...live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeperId: homeKeeper, awayKeeperId: awayKeeper });
+  }, [live, homeScorers, awayScorers, homeAssists, awayAssists, homeSaves, awaySaves, homeCuts, awayCuts, homeTackles, awayTackles, homeKeeper, awayKeeper]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Relógio da tela + fim automático pelo tempo
   useEffect(() => {
@@ -372,6 +476,10 @@ export const MatchEditorModal: React.FC<{
     const missing = goals - scored;
     const saves = side === 'home' ? homeSaves : awaySaves;
     const setSaves = side === 'home' ? setHomeSaves : setAwaySaves;
+    const cuts = side === 'home' ? homeCuts : awayCuts;
+    const setCuts = side === 'home' ? setHomeCuts : setAwayCuts;
+    const tackles = side === 'home' ? homeTackles : awayTackles;
+    const setTackles = side === 'home' ? setHomeTackles : setAwayTackles;
     const keeperId = side === 'home' ? homeKeeper : awayKeeper;
     const setKeeper = side === 'home' ? setHomeKeeper : setAwayKeeper;
     const hasKeeper = roster.length > 0;
@@ -410,20 +518,23 @@ export const MatchEditorModal: React.FC<{
                 ))}
               </select>
             </label>
-            <div className="grid grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 px-3 py-2 text-xs font-bold text-slate-500">
-              <span>Jogador</span>
-              <span className="w-[104px] text-center">Gols</span>
-              <span className="w-[104px] text-center">Assist.</span>
-            </div>
             {roster.map((p) => (
-              <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-2 sm:gap-x-3 px-3 py-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <PlayerAvatar player={p} size={30} />
-                  <span className="text-base font-semibold text-white truncate">{playerLabel(p)}</span>
+              <div
+                key={p.id}
+                className="flex flex-col gap-2 px-3 py-2.5"
+                style={line?.colorHex ? { backgroundColor: `${line.colorHex}1F`, boxShadow: `inset 4px 0 0 ${line.colorHex}` } : undefined}
+              >
+                {/* Jogador em cima; contadores um embaixo do outro, na largura toda */}
+                <div className="min-w-0 flex items-center gap-2">
+                  <PlayerAvatar player={p} size={28} />
+                  <span className="min-w-0 text-sm font-semibold text-white truncate">
+                    {playerLabel(p)}
+                  </span>
                   {p.id === keeperId && <GkTag />}
                 </div>
-                <Stepper
-                  label={`gols de ${playerLabel(p)}`}
+                <Counter
+                  label="Gols"
+                  aria={`gols de ${playerLabel(p)}`}
                   value={scorers[p.id] || 0}
                   max={liveMode ? 99 : (scorers[p.id] || 0) + Math.max(0, missing)}
                   onChange={(v) => {
@@ -432,18 +543,33 @@ export const MatchEditorModal: React.FC<{
                     if (liveMode && v > (scorers[p.id] || 0) && missing <= 0) liveGoal(side, 1);
                   }}
                 />
-                <Stepper
-                  label={`assistências de ${playerLabel(p)}`}
+                <Counter
+                  label="Assist."
+                  aria={`assistências de ${playerLabel(p)}`}
                   tone="sky"
                   value={assists[p.id] || 0}
                   max={(assists[p.id] || 0) + Math.max(0, goals - assisted)}
                   onChange={(v) => setAssists({ ...assists, [p.id]: v })}
                 />
+                <Counter
+                  label="Corte"
+                  aria={`cortes de ${playerLabel(p)}`}
+                  tone="slate"
+                  value={cuts[p.id] || 0}
+                  onChange={(v) => setCuts({ ...cuts, [p.id]: v })}
+                />
+                <Counter
+                  label="Desarme"
+                  aria={`desarmes de ${playerLabel(p)}`}
+                  tone="slate"
+                  value={tackles[p.id] || 0}
+                  onChange={(v) => setTackles({ ...tackles, [p.id]: v })}
+                />
                 {p.id === keeperId && (
-                  <div className="col-span-3 flex items-center justify-between gap-2 pl-2 pr-1 py-1.5 rounded-lg bg-surface border border-line">
-                    <span className="text-sm font-semibold text-slate-200">🧤 Defesas</span>
-                    <Stepper
-                      label={`defesas de ${playerLabel(p)}`}
+                  <div>
+                    <Counter
+                      label="🧤 Defesas"
+                      aria={`defesas de ${playerLabel(p)}`}
                       tone="gold"
                       value={saves[p.id] || 0}
                       onChange={(v) => setSaves({ ...saves, [p.id]: v })}
@@ -461,6 +587,24 @@ export const MatchEditorModal: React.FC<{
 
   const home = lineById.get(homeLineId);
   const away = lineById.get(awayLineId);
+
+  // Botão "Confirmar resultado" flutuante: encolhe enquanto a pessoa rola para baixo
+  const confirmBarRef = useRef<HTMLDivElement>(null);
+  const [confirmSmall, setConfirmSmall] = useState(false);
+  useEffect(() => {
+    if (step !== 'authors') return;
+    const scroller = confirmBarRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
+    if (!scroller) return;
+    let last = scroller.scrollTop;
+    const onScroll = () => {
+      const y = scroller.scrollTop;
+      const atEnd = y + scroller.clientHeight >= scroller.scrollHeight - 4;
+      setConfirmSmall(y > last && y > 50 && !atEnd);
+      last = y;
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [step]);
 
   return (
     <Modal
@@ -548,8 +692,9 @@ export const MatchEditorModal: React.FC<{
                 {/* Quem fez os gols e as assistências: já dá para marcar durante o jogo */}
                 <div className="space-y-4 pt-2">
                   <p className="text-xs text-slate-400 text-center">
-                    Marque quem fez o gol e a assistência durante o jogo. O + de gol do jogador também soma no placar.
+                    Marque gols, assistências, cortes e desarmes durante o jogo. O + de gol do jogador também soma no placar.
                   </p>
+                  <StatsHelp />
                   {Side({ side: 'home', lineId: live.homeLineId, goals: homeGoals, scorers: homeScorers, setScorers: setHomeScorers, assists: homeAssists, setAssists: setHomeAssists, liveMode: true })}
                   {Side({ side: 'away', lineId: live.awayLineId, goals: awayGoals, scorers: awayScorers, setScorers: setAwayScorers, assists: awayAssists, setAssists: setAwayAssists, liveMode: true })}
                 </div>
@@ -595,7 +740,10 @@ export const MatchEditorModal: React.FC<{
                 ? `${away?.name} venceu por ${awayGoals - homeGoals} ${awayGoals - homeGoals === 1 ? 'gol' : 'gols'} de diferença`
                 : 'Empate'}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Agora marque quem fez os gols e as assistências</div>
+            <div className="text-[11px] text-slate-500 mt-0.5">Agora marque gols, assistências, cortes e desarmes</div>
+            <div className="mt-2">
+              <StatsHelp />
+            </div>
           </div>
         )}
         {/* LINHAS E PLACAR */}
@@ -704,9 +852,17 @@ export const MatchEditorModal: React.FC<{
               Gols sem autor contam no placar, mas não para nenhum jogador.
             </p>
 
-            <button type="button" disabled={busyAction} onClick={submit} className={`${primaryBtn} w-full`}>
-              {busyAction ? 'Salvando...' : match ? 'Salvar correção' : 'Confirmar resultado'}
-            </button>
+            {/* Fica flutuando no rodapé; encolhe enquanto rola para baixo (igual ao "Finalizar") */}
+            <div
+              ref={confirmBarRef}
+              className={`sticky bottom-3 z-10 origin-bottom transition-all duration-300 ${confirmSmall ? 'scale-90 opacity-70' : 'scale-100 opacity-100'}`}
+            >
+              <div className="p-2 rounded-xl bg-surface border border-line shadow-pop">
+                <button type="button" disabled={busyAction} onClick={submit} className={`${primaryBtn} w-full`}>
+                  {busyAction ? 'Salvando...' : match ? 'Salvar correção' : 'Confirmar resultado'}
+                </button>
+              </div>
+            </div>
           </>
         )}
         </>

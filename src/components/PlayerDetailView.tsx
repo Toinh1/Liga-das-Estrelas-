@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Award, Edit3, Flame, Footprints, Gauge, GitCompareArrows, HandHelping, Handshake, Percent, Power, Shield, Star, Swords, ThumbsDown, Trash2, Trophy, UserCheck } from 'lucide-react';
+import { ArrowLeft, Award, Edit3, Flame, Footprints, Gauge, GitCompareArrows, HandHelping, Handshake, Percent, Power, Scissors, Shield, ShieldCheck, Star, Swords, ThumbsDown, Trash2, Trophy, UserCheck } from 'lucide-react';
 import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
 import type { Player } from '../types/domain';
@@ -52,6 +52,8 @@ export const PlayerDetailView: React.FC<{
     { icon: ThumbsDown, tone: 'rose', value: st?.matchLosses ?? 0, label: 'Derrotas' },
     { icon: Flame, tone: 'lime', value: st?.goals ?? 0, label: 'Gols' },
     { icon: HandHelping, tone: 'sky', value: st?.assists ?? 0, label: 'Assistências' },
+    { icon: ShieldCheck, tone: 'emerald', value: st?.tackles ?? 0, label: 'Desarmes' },
+    { icon: Scissors, tone: 'slate', value: st?.cuts ?? 0, label: 'Cortes' },
     ...(player.position === 'Goleiro' || (st?.saves ?? 0) > 0
       ? [{ icon: Shield, tone: 'yellow' as TileTone, value: st?.saves ?? 0, label: 'Defesas' }]
       : []),

@@ -6,7 +6,7 @@ import { ChipGroup, EmptyState, PageHeader, PeriodSelect, PlayerAvatar, PosMark,
 import { useBaba } from '../context/BabaContext';
 import { babaService } from '../services/babaService';
 import type { PlayerComputedStats } from '../types/domain';
-import { computePlayerScores, minParticipations, SCORE_WEIGHTS } from '../utils/awardsEngine';
+import { computePlayerScores, fmtPts, minParticipations, SCORE_WEIGHTS } from '../utils/awardsEngine';
 import {
   computeAllTimeLineStandings,
   computePeladaStandings,
@@ -21,12 +21,14 @@ import {
 } from '../utils/statsEngine';
 
 type RankTab = 'jogadores' | 'equipes' | 'historico' | 'temporadas';
-type Metric = 'geral' | 'gols' | 'assistencias' | 'vitorias' | 'aproveitamento' | 'participacoes';
+type Metric = 'geral' | 'gols' | 'assistencias' | 'desarmes' | 'cortes' | 'vitorias' | 'aproveitamento' | 'participacoes';
 
 const METRICS: { id: Metric; label: string; unit: string }[] = [
   { id: 'geral', label: 'Geral', unit: 'pts' },
   { id: 'gols', label: 'Artilharia', unit: 'gols' },
   { id: 'assistencias', label: 'Assistências', unit: 'assist.' },
+  { id: 'desarmes', label: 'Desarmes', unit: 'des.' },
+  { id: 'cortes', label: 'Cortes', unit: 'cort.' },
   { id: 'vitorias', label: 'Vitórias', unit: 'vit.' },
   { id: 'aproveitamento', label: 'Aproveitamento', unit: '%' },
   { id: 'participacoes', label: 'Participações', unit: 'pres.' },
@@ -86,6 +88,10 @@ export const RankingPage: React.FC = () => {
         return s.goals;
       case 'assistencias':
         return s.assists;
+      case 'desarmes':
+        return s.tackles;
+      case 'cortes':
+        return s.cuts;
       case 'vitorias':
         return s.matchWins;
       case 'aproveitamento':
@@ -177,7 +183,9 @@ export const RankingPage: React.FC = () => {
           )}
           <p className="text-[11px] text-slate-500 px-1">
             {metric === 'geral' &&
-              `Pontuação: gol ${SCORE_WEIGHTS.goal} • assistência ${SCORE_WEIGHTS.assist} • vitória ${SCORE_WEIGHTS.win} • voto de Melhor da Pelada ${SCORE_WEIGHTS.bestPlayerVote}.`}
+              `Pontuação: gol ${fmtPts(SCORE_WEIGHTS.goal)} • assistência ${fmtPts(SCORE_WEIGHTS.assist)} • desarme ${fmtPts(SCORE_WEIGHTS.tackle)} • corte ${fmtPts(SCORE_WEIGHTS.cut)} • vitória ${fmtPts(SCORE_WEIGHTS.win)} • voto de Melhor da Pelada ${fmtPts(SCORE_WEIGHTS.bestPlayerVote)}.`}
+            {metric === 'desarmes' && 'Desarme: tirou a bola do adversário e ficou com a posse.'}
+            {metric === 'cortes' && 'Corte: tirou a bola do adversário, mas sem ficar com a posse.'}
             {metric === 'aproveitamento' &&
               `Pontos conquistados ÷ disputados nos jogos. Mínimo de ${data.min} presença(s) (50% das peladas do período).`}
           </p>
@@ -210,7 +218,7 @@ export const RankingPage: React.FC = () => {
                           className="hover:bg-surface-2 transition-colors cursor-pointer"
                         >
                           <td className="py-3 pl-3 sm:pl-4 pr-1">
-                            <PosMark pos={pos} />
+                            <PosMark pos={pos} medal={v > 0} />
                           </td>
                           <td className="py-3 px-1.5 sm:px-2 max-w-0 w-full">
                             <div className="flex items-center gap-3 min-w-0">
@@ -225,7 +233,7 @@ export const RankingPage: React.FC = () => {
                             </div>
                           </td>
                           <td className="py-3 px-1.5 sm:px-2 text-center text-lg font-bold text-white tabular-nums whitespace-nowrap">
-                            {v}
+                            {fmtPts(v)}
                             <span className="text-xs text-slate-500 font-sans font-normal ml-0.5">{unit}</span>
                           </td>
                           <td className="py-3 px-1.5 sm:px-2 text-center text-slate-400 tabular-nums">{s.matchesPlayed}</td>
